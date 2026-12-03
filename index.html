@@ -1573,4 +1573,17 @@ function fill(){const t=new Date(),y=t.getFullYear(),m=t.getMonth();
   $('cyR2').textContent=md(n0)+'~'+md(b1)+' 사용분은 입금은 먼저 되고 카드값은 다음 달 → 남겨 두면 여유가 생겨요'}
 $('cycB').addEventListener('click',()=>{fill();ov.hidden=false});
 $('cyx').addEventListener('click',()=>ov.hidden=true);ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.hidden=true})})();</script></body></html>
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.hidden=true})})();</script><script>(function(){const secs=[...document.querySelectorAll('body > .sec')];if(secs.length<2)return;
+const wrap=(from,to)=>{const box=document.createElement('section');box.className='secbox';from.parentNode.insertBefore(box,from);let n=from;while(n){const nx=n.nextElementSibling;box.appendChild(n);if(n===to)break;n=nx}};
+const mbar=document.querySelector('body > .mbar'),s2=secs[1],foot=document.querySelector('body > .foot');
+let end1=s2.previousElementSibling;wrap(mbar||secs[0],end1);
+wrap(s2,foot||s2.parentNode.lastElementChild)})();</script>
+<style id="secbox">
+.secbox{position:relative;margin:22px 6px 0;padding:8px 2px 16px}
+.secbox::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+ background:linear-gradient(var(--cy),var(--cy)) 0 0/24px 2px,linear-gradient(var(--cy),var(--cy)) 0 0/2px 24px,linear-gradient(var(--cy),var(--cy)) 100% 0/24px 2px,linear-gradient(var(--cy),var(--cy)) 100% 0/2px 24px,linear-gradient(var(--cy),var(--cy)) 0 100%/24px 2px,linear-gradient(var(--cy),var(--cy)) 0 100%/2px 24px,linear-gradient(var(--cy),var(--cy)) 100% 100%/24px 2px,linear-gradient(var(--cy),var(--cy)) 100% 100%/2px 24px;background-repeat:no-repeat;opacity:.85}
+.secbox>.mbar{padding-top:8px!important}
+.secbox>.sec:first-child{margin-top:14px!important}
+.secbox .foot{padding-bottom:8px!important}
+html body .secbox .paper::after{display:none!important}
+</style></body></html>
