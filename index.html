@@ -691,6 +691,7 @@ setTimeout(tick,260);setTimeout(end,4200)})();</script></div><!--/boot-->
     <p><b>PC(크롬·엣지)</b> 주소창 오른쪽 끝 설치 아이콘(⊕) → 설치</p>
     <button class="btn" id="instClose" type="button">닫기</button></div>
 </div></header>
+<div class="term" id="term" aria-live="polite"><span class="tp">cardproof@ichon:~$</span><span class="tt"></span><span class="tc"></span><i class="tbar"></i></div>
 <div class="mbar"><button class="btn" id="mprev" aria-label="이전 달">◀</button><select id="msel" aria-label="월 선택"></select><button class="btn" id="mnext" aria-label="다음 달">▶</button></div>
 <div class="sec"><h2>1. 유형별 현황</h2><span>탭을 눌러 유형 선택</span></div>
 <div class="tabs" id="tabs" role="tablist"></div>
@@ -864,7 +865,21 @@ function showSave(){
   $('stat').textContent=(busy?`AI 읽는 중… ${busy}장 남음 · `:'')+sv;$('stat').className='chip'+(sv.startsWith('⚠')?' bad':'');$('stat').hidden=!busy&&sv==='✓ 자동 저장됨';
   $('undo').disabled=!HIST.length;
   try{$('clear').textContent=clrLbl()}catch(e){}
+  try{termUpd(sv,all)}catch(e){}
 }
+/* 살아 있는 터미널: 상태줄 타이핑 · 숫자 착착 올라가기 · 저장 진행 막대 */
+let TERM_T='',TERM_I=0,TERM_TM=0;
+function termUpd(sv,all){const t=$('term');if(!t)return;
+  const amt=TYPES.reduce((s,k)=>s+S.tabs[k].reduce((a,r)=>a+(Number(r.total)||0),0),0),m=Number(S.month.slice(5));
+  const st=busy?`AI 판독 중 ${busy}장`:!db?'서버 연결 중':!loaded?'불러오는 중':pend?'저장 중':saveErr?'저장 실패':'동기화 완료';
+  const txt=`${m}월 · ${all}건 · ${amt.toLocaleString()}원 · ${st}`;
+  t.classList.toggle('run',!!(busy||pend||!loaded||!db));t.classList.toggle('bad',!!saveErr);
+  if(txt===TERM_T)return;const pre=TERM_T;TERM_T=txt;let k=0;while(k<pre.length&&pre[k]===txt[k])k++;TERM_I=k;clearInterval(TERM_TM);
+  const o=t.querySelector('.tt');TERM_TM=setInterval(()=>{TERM_I++;o.textContent=txt.slice(0,TERM_I);if(TERM_I>=txt.length)clearInterval(TERM_TM)},22)}
+const CNT=new WeakMap();
+function countUp(){document.querySelectorAll('#sum .kpi b').forEach(b=>{const to=Number(String(b.textContent).replace(/,/g,''));if(!isFinite(to)||b.textContent.trim()==='')return;
+  const from=CNT.has(b)?CNT.get(b):0;CNT.set(b,to);if(from===to)return;const t0=performance.now(),D=650;
+  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);b.textContent=Math.round(from+(to-from)*e).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 async function ensureImg(m){
   if(m.base64)return;
   const b=await (await fetch(m.src)).blob();Object.assign(m,await prep(b));
@@ -1476,4 +1491,21 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 html body .dock .tg{min-height:40px!important;padding:0 16px!important;font-size:13.5px!important;font-weight:700;letter-spacing:.06em;background:var(--win)!important;color:var(--ink)!important;border:1px solid var(--ink)!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)!important}
 html body .dock .tg[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
 html body{padding-bottom:76px}
+</style><script>(function(){const S=document.getElementById('sum');if(!S)return;let prev=new Map();
+new MutationObserver(()=>{S.querySelectorAll('.kpi').forEach((k,i)=>{const b=k.querySelector('b');if(!b)return;const to=Number(String(b.textContent).replace(/,/g,''));if(!isFinite(to)||b.dataset.cu==='1')return;
+ const from=prev.has(i)?prev.get(i):0;prev.set(i,to);if(from===to)return;b.dataset.cu='1';const t0=performance.now(),D=650;
+ const st=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);b.textContent=Math.round(from+(to-from)*e).toLocaleString();if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}).observe(S,{childList:true})})();</script>
+<style>
+.term{position:relative;display:flex;align-items:center;gap:8px;margin:12px 12px 0;padding:9px 12px;background:rgba(3,6,8,.85);border:1px solid #1d2a2f;font:600 12.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#c9fbe9;letter-spacing:.02em;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 20px -10px #5effc8}
+.term .tp{color:#5effc8;text-shadow:0 0 6px #5effc8aa;flex:none}
+.term .tt{overflow:hidden;text-overflow:ellipsis}
+.term .tc{width:8px;height:14px;background:#5effc8;box-shadow:0 0 8px #5effc8;flex:none;animation:tcb 1s steps(1) infinite}
+@keyframes tcb{50%{opacity:0}}
+.term .tbar{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#5effc8,#5ee6ff,transparent);background-size:40% 100%;background-repeat:no-repeat;opacity:0}
+.term.run .tbar{opacity:1;animation:tbar 1.1s linear infinite}
+@keyframes tbar{from{background-position:-40% 0}to{background-position:140% 0}}
+.term.bad{color:#ffb4a8}.term.bad .tc{background:#ff7a66;box-shadow:0 0 8px #ff7a66}
+html[data-theme=light] .term{background:#0b0f12;color:#c9fbe9}
+@media(max-width:420px){.term .tp{display:none}}
+@media(prefers-reduced-motion:reduce){.term .tc,.term.run .tbar{animation:none}}
 </style></body></html>
