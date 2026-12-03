@@ -740,7 +740,7 @@ const ENG={STEPS:['이미지 전처리 · 해상도 정규화','Gemini Vision �
 async function readRows(rows){
   if(!sample)return;
   rows.forEach(r=>r.busy=true);busy+=rows.length;render();ENG.open(rows.length);
-  // 3장씩 동시에 읽기 (한 장씩 차례로 읽으면 장 수만큼 오래 걸림)
+  // 2장씩 동시에 읽기 (한 장씩 차례로 읽으면 장 수만큼 오래 걸림)
   const queue=[...rows];
   const worker=async()=>{for(let r;(r=queue.shift());){
     try{
@@ -758,13 +758,13 @@ async function readRows(rows){
       if(names.length&&names.every(n=>TAXFREE.test(n)))ps.forEach(p=>{p.vat=0;p.vatGuess=false});
       Object.assign(r,{more:ps.some(p=>p.more),vg:ps.some(p=>p.vatGuess),ok:false,vendor:ps[0].vendor,items:names.join('+'),date:ps.find(p=>p.date)?.date||'',total:Math.abs(tot),vat:Math.abs(sum('vat')),cancel:tot<0,note:[ps.some(p=>p.vatGuess)?'부가세 표시가 없어 총액÷1.1로 계산':'',String(v.note||'')].filter(Boolean).join(' / ')});
     }catch(e){
-      r.note='읽기 실패 — 직접 입력해 주세요'+(e&&e.code?` (${e.code})`:'');
-      if(e&&e.code==='rate_limited')msg('요청이 많아 잠시 멈췄습니다. 잠시 후 해당 줄에서 "다시 읽기"를 눌러 주세요.');
+      r.note='읽기 실패 — '+(e&&e.code==='rate_limited'?`Gemini 사용 한도(${e.quota||'초과'})`:(e&&e.code||''))+(e&&e.message?' · '+e.message.slice(0,120):'');
+      if(e&&e.code==='rate_limited')msg(e.quota==='오늘 무료 한도 소진'?'Gemini API 키의 오늘 무료 사용 한도가 다 찼어요. 내일 다시 읽거나, 키에 결제를 연결하면 바로 풀려요.':'Gemini 사용 한도에 걸렸어요. 1분쯤 뒤 위쪽 「? 줄 다시 읽기」를 눌러 주세요.');
       if(e&&e.code==='not_granted'){msg('AI 읽기 권한이 없어 직접 입력 모드로 전환합니다.');sample=null}
     }
     ENG.step(5);r.busy=false;busy--;if(DRAFT&&DRAFT.id===r.id)DRAFT=null;commit({hist:false});ENG.next();
   }};
-  await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));
+  await Promise.all(Array.from({length:Math.min(2,rows.length)},worker));
   sfx.ok();
   const bad=rows.filter(r=>Object.keys(flags(r)).length).length;ENG.close(!bad,bad);
   msg(bad?`${bad}건에 ? 표시가 있어요 — 해당 줄을 눌러 확인해 주세요.`:'');
@@ -1025,7 +1025,7 @@ render();
 // ================= 독립 앱: Firebase(저장·로그인) + Gemini(영수증 읽기) =================
 const FIREBASE_CONFIG={apiKey:"AIzaSyBy8GhM0rYgga2e0OzxB01V1f9pi8OHw00",authDomain:"card-proof.firebaseapp.com",projectId:"card-proof",storageBucket:"card-proof.firebasestorage.app",messagingSenderId:"1050509102108",appId:"1:1050509102108:web:f2067e215b9e583cd723d9"};
 let GEMINI_KEY="";  // 키는 코드에 넣지 않고, 로그인 후 Firestore(우리 계정만 읽기 가능)에 저장해 불러옴
-const GEMINI_MODEL="gemini-flash-latest";
+const GEMINI_MODELS=["gemini-flash-latest","gemini-flash-lite-latest"];let GEMINI_MI=0,GEMINI_NEXT=0;const GEMINI_MODEL=GEMINI_MODELS[0];
 const THINK=[{thinkingLevel:"low"},{thinkingBudget:0},null];let THINK_I=0,SCHEMA_OK=true;
 const RSCHEMA={type:"OBJECT",properties:{payments:{type:"ARRAY",items:{type:"OBJECT",properties:{vendor:{type:"STRING"},items:{type:"STRING"},date:{type:"STRING"},total:{type:"INTEGER"},vat:{type:"INTEGER",nullable:true},cancel:{type:"BOOLEAN"},more:{type:"BOOLEAN"}},required:["vendor","items","total","vat"]}},note:{type:"STRING"}},required:["payments","note"]};
 let FS=null,AUTH=null;
@@ -1060,17 +1060,30 @@ function geminiSample(){
     const parts=[{text:prompt}];for(const im of opts.images||[])parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b2b64(im)}});
     // 생각 단계는 낮게(속도), 응답 모양은 스키마로 고정(새 모델이 형식을 바꿔 답해도 안 깨지게). 모델이 설정을 모르면 한 단계씩 내려서 재시도
     let res,tc=opts.deep?null:THINK[THINK_I],sch=SCHEMA_OK;
+    let mi;
     for(let tries=0;;tries++){
+      // 한도에 걸렸다는 답을 받으면 모든 요청이 같이 기다렸다가 다시 보냄
+      const w=GEMINI_NEXT-Date.now();if(w>0){ENG.sub&&ENG.sub(`사용 한도 대기 ${Math.ceil(w/1000)}s`);await new Promise(z=>setTimeout(z,w))}
+      mi=GEMINI_MI;
       const gc=Object.assign({responseMimeType:'application/json',temperature:0},tc?{thinkingConfig:tc}:{},sch?{responseSchema:RSCHEMA}:{});
-      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELS[mi]}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
         body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
       if(res.status===400){const t=await res.clone().text();
         if(tc&&/thinking/i.test(t)){if(THINK[THINK_I]===tc&&THINK_I<THINK.length-1)THINK_I++;tc=THINK[THINK_I];continue}
         if(sch&&/schema/i.test(t)){SCHEMA_OK=false;sch=false;continue}}
-      if((res.status===429||res.status===503)&&tries<3){await new Promise(z=>setTimeout(z,2500*(tries+1)));continue}
+      if(res.status===404&&mi<GEMINI_MODELS.length-1){if(GEMINI_MI===mi)GEMINI_MI++;continue}
+      if(res.status===429){const t=await res.clone().text();
+        const daily=/PerDay|per day|limit:\s*0\b/i.test(t);
+        if(daily&&mi<GEMINI_MODELS.length-1){if(GEMINI_MI===mi){GEMINI_MI++;msg('Gemini 기본 모델의 오늘 무료 한도가 다 차서, 한도가 넉넉한 Flash-Lite 모델로 자동 전환했어요.')}continue}
+        const m=t.match(/retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s/)||t.match(/retry in (\d+(?:\.\d+)?)s/i);
+        const d=Math.min(65,m?parseFloat(m[1])+1:8*(tries+1));
+        if(!daily&&tries<6){GEMINI_NEXT=Math.max(GEMINI_NEXT,Date.now()+d*1000);continue}
+        res._quota=daily?'오늘 무료 한도 소진':'분당 한도 초과';
+      }
+      if(res.status===503&&tries<4){await new Promise(z=>setTimeout(z,3000*(tries+1)));continue}
       break;
     }
-    if(!res.ok){const t=await res.text();throw {code:res.status===429?'rate_limited':'http_'+res.status,message:t.slice(0,200)}}
+    if(!res.ok){const t=await res.text();throw {code:res.status===429?'rate_limited':'http_'+res.status,quota:res._quota||'',message:t.replace(/\s+/g,' ').slice(0,160)}}
     const j=await res.json(),txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
     if(!txt.trim())throw {code:'empty_'+(j.candidates?.[0]?.finishReason||j.promptFeedback?.blockReason||'none')};
     let v=JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g,'').trim());
