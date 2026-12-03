@@ -949,8 +949,8 @@ function renderEdit(){
     el('div',{class:'erow sm'},el('button',{class:'btn',onclick:()=>mv(-1)},'▲ 위로'),el('button',{class:'btn',onclick:()=>mv(1)},'▼ 아래로'),
       el('button',{class:'btn',onclick:()=>{r.note='';r.ok=false;readRows([r])}},'AI 다시 읽기'),
       el('button',{class:'btn danger',onclick:()=>{
-        if(!(DEL&&DEL.id===r.id&&Date.now()<DEL.t)){DEL={id:r.id,t:Date.now()+4000};renderEdit();setTimeout(()=>{if(DEL&&DEL.id===r.id){DEL=null;renderEdit()}},4100);return}
-        DEL=null;DRAFT=null;sfx.del();rows.splice(i,1);unpersist(r);S.sel=null;commit();msg(`${i+1}번 줄을 지웠어요. 잘못 눌렀으면 위의 "↶ 뒤로가기"를 누르세요.`)}},(DEL&&DEL.id===r.id)?'한 번 더 누르면 삭제':'줄 삭제'))));
+        askPop(`${i+1}번 줄을 지울까요?`,(r.vendor?r.vendor+' · ':'')+(r.items||'')+(r.total?' · '+Number(r.total).toLocaleString()+'원':'')+' — 증빙 사진도 함께 지워져요.','삭제').then(ok=>{if(!ok)return;const k=rows.indexOf(r);if(k<0)return;
+        DEL=null;DRAFT=null;sfx.del();rows.splice(k,1);unpersist(r);S.sel=null;commit();msg('');toast(`${k+1}번 줄을 지웠어요 · ↶ 뒤로가기로 되돌릴 수 있어요`,true)})}},'줄 삭제'))));
   placeEv(true);
 }
 // 수정 중에는 증빙 목록을 수정창 아래로 내림 (표 바로 밑에 수정창)
