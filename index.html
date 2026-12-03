@@ -664,14 +664,42 @@ html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom))
 <div class="skip">화면을 누르면 건너뛰기</div>
 <script>(function(){var B=document.getElementById('bootx');if(!B)return;
 try{if(sessionStorage.getItem('boot-cardproof')){B.remove();return}sessionStorage.setItem('boot-cardproof','1')}catch(e){}
+var SFX=(function(style,key){var on=true;try{var q=localStorage.getItem(key);on=q!=='0'}catch(e){}
+var c=null,nb=null,played=0;
+function mk(){if(!on)return null;if(!c){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{c=new C()}catch(e){return null}}return c}
+function ctx(){var x=mk();if(!x)return null;if(x.state==='suspended'){try{x.resume()}catch(e){}}return x.state==='running'?x:null}
+function tone(f,d,ty,v,w,f2){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),o=x.createOscillator(),g=x.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+d+.03)}
+function nz(x){if(!nb){nb=x.createBuffer(1,x.sampleRate,x.sampleRate);var a=nb.getChannelData(0);for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1}return nb}
+function burst(d,f,qq,v,w){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=nz(x);b.type='bandpass';b.frequency.value=f;b.Q.value=qq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(x.destination);s.start(t,Math.random()*.8);s.stop(t+d+.03)}
+function swish(d,f0,f1,v,w){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=nz(x);b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d*.85);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(x.destination);s.start(t,Math.random()*.6);s.stop(t+d+.05)}
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+var T={
+ tech:{start:function(){tone(220,.3,'sine',.035,0,900);burst(.015,6000,1,.03,.25)},
+  step:function(k){tone(1500+k*230,.05,'triangle',.05,0,1900+k*230);tone(3600,.06,'sine',.014,.03);burst(.012,6000,1,.03)},
+  done:function(){[72,76,79,83].forEach(function(m,i){tone(hz(m),.9,'sine',.06,i*.07);tone(hz(m)*2,.5,'sine',.012,i*.07)});tone(hz(88),.5,'sine',.02,.3)}},
+ report:{start:function(){swish(.2,1400,4200,.12)},
+  step:function(k){var m=[65,69,72,77,81][k%5];tone(hz(m),.5,'sine',.055);tone(hz(m)*4,.1,'sine',.006)},
+  done:function(){swish(.16,3200,1800,.07);[53,60,65,69,76].forEach(function(m,i){tone(hz(m),.8,'sine',.045,.05+i*.035);tone(hz(m)*4,.12,'sine',.005,.05+i*.035)})}},
+ cute:{start:function(){tone(880,.07,'triangle',.06,0,1320)},
+  step:function(k){var f=hz([72,74,76,79,81][k%5]);[[1,.08],[2,.022],[3,.01]].forEach(function(p){tone(f*p[0],.9,'sine',p[1])})},
+  done:function(){[76,79,84].forEach(function(m,i){var f=hz(m);[[1,.08],[2,.022],[3,.01]].forEach(function(p){tone(f*p[0],1,'sine',p[1],i*.11)})});[96,100].forEach(function(m,i){tone(hz(m),.4,'sine',.018,.36+i*.09)})}},
+ card:{start:function(){swish(.28,500,4200,.14)},
+  step:function(k){tone(1760,.04,'square',.016);burst(.03,3800,1.4,.2);burst(.06,950,2.2,.1,.004);tone(170,.05,'triangle',.04,.002)},
+  done:function(){tone(2093,.7,'sine',.045);tone(4186,.35,'sine',.012);for(var i=0;i<7;i++)burst(.018,2200,3,.1,.12+i*.022)}}
+};
+var P=T[style]||T.tech;
+function go(fn){try{var x=mk();if(!x)return;if(x.state==='running')fn();else x.resume().then(function(){if(x.state==='running')fn()}).catch(function(){})}catch(e){}}
+function unlock(){try{ctx()}catch(e){}}
+['pointerdown','touchstart','keydown'].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+return{start:function(){try{P.start()}catch(e){}},step:function(k){try{P.step(k)}catch(e){}},done:function(){played=1;try{P.done()}catch(e){}},tap:function(){if(played)return;played=1;go(P.done)}}})('card','cp_snd');
 var S=["보안 연결 · 인증 확인","클라우드 DB 동기화 · Firestore","Gemini Vision 엔진 연결","집계표 · 증빙 데이터 로드","보고서 렌더링 준비"],L=document.getElementById('bxl'),bar=document.getElementById('bxb'),sub=document.getElementById('bxs'),sc=document.getElementById('bxsc'),R=document.getElementById('bxr'),rows=R.querySelectorAll('.rl,.rt'),t0=performance.now(),k=0,done=false;
 L.innerHTML=S.map(function(s){return '<li><b></b><span>'+s+'</span><small></small></li>'}).join('');var li=L.children;
 function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},500)}
-B.addEventListener('click',end);
+B.addEventListener('click',function(){SFX.tap();end()});
 function tick(){if(done)return;if(k>0){li[k-1].className='ok';li[k-1].lastChild.textContent='OK';rows[k-1].classList.add('on')}
  bar.style.width=(k/S.length*100)+'%';
- if(k<S.length){var r=rows[k];sc.style.top=(r.offsetTop+r.offsetHeight/2)+'px';li[k].className='run';li[k].lastChild.textContent='SCAN';sub.textContent='영수증 스캔 중 · '+Math.round(k/S.length*100)+'%';k++;setTimeout(tick,380+Math.random()*120)}
- else{sc.style.top=(R.offsetHeight-6)+'px';sub.textContent='스캔 완료 · '+((performance.now()-t0)/1000).toFixed(1)+'s';setTimeout(end,520)}}
+ if(k<S.length){if(k===0)SFX.start();SFX.step(k);var r=rows[k];sc.style.top=(r.offsetTop+r.offsetHeight/2)+'px';li[k].className='run';li[k].lastChild.textContent='SCAN';sub.textContent='영수증 스캔 중 · '+Math.round(k/S.length*100)+'%';k++;setTimeout(tick,380+Math.random()*120)}
+ else{SFX.done();sc.style.top=(R.offsetHeight-6)+'px';sub.textContent='스캔 완료 · '+((performance.now()-t0)/1000).toFixed(1)+'s';setTimeout(end,520)}}
 sc.style.top='4px';setTimeout(tick,300);setTimeout(end,5000)})();</script></div><!--/boot-->
 <header class="app"><div class="osbar"><i></i><i></i><i></i><span>CardProof — 법인카드_사용증빙.doc</span></div><div class="appin">
   <div class="top"><div><div class="kick">PC이촌점 · 법인카드(하나카드)</div><h1>법인카드 사용증빙 보고</h1></div><span class="topr"><button type="button" class="cyb" id="cycB">결제 주기 <i>?</i></button><span class="chip" id="stat"></span><button class="btn inst" id="instBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>앱 설치</button></span></div>
