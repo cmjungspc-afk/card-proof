@@ -1507,79 +1507,69 @@ html[data-theme=light] .term{background:#0b0f12;color:#c9fbe9}
 </style><div class="cyov" id="cyov" hidden><div class="cyw" role="dialog" aria-modal="true" aria-label="법인카드 결제 주기">
 <div class="cyh"><span>HANA CARD · 결제 주기</span><button type="button" class="cyx" id="cyx" aria-label="닫기">✕</button></div>
 <div class="cyb2">
- <div class="cynow" id="cynow"></div>
- <div class="cytl"><div class="cyax" id="cyax"></div>
-  <div class="cyr"><b>청구 실적</b><div class="cytrk"><i class="seg pk" id="sgA1"></i><i class="seg bl" id="sgA2"></i></div><em id="cyA">→ 5일 결제</em></div>
-  <div class="cyr"><b>전표 상신</b><div class="cytrk"><i class="seg gn" id="sgB1"></i><i class="seg cv" id="sgB2"></i></div><em id="cyB">→ 3~4일 입금</em></div>
-  <div class="cylg"><span><i class="pk"></i>펑크 구간</span><span><i class="cv"></i>커버 구간</span></div>
- </div>
- <div class="cygrid">
-  <div class="cyc"><small>01</small><b>하나카드 '청구' 실적</b><p>전전월 <u>20일</u> ~ 전월 <u>19일</u> 사용분<br>→ 매달 <u>5일</u> 결제</p></div>
-  <div class="cyc"><small>02</small><b>전표 상신 → 입금</b><p>전전월 <u>26일</u> ~ 전월 <u>25일</u> 사용분<br>→ <u>3~4일</u> 입금 (휴일 끼면 앞당겨짐)<br>→ <u>5일</u> 결제 · <u>26일</u>부터 사용 가능</p></div>
-  <div class="cyc"><small>03</small><b>한도 초기화</b><p>매달 <u>20일</u> 결제액 초기화</p></div>
- </div>
- <div class="cyz">
-  <div class="cyzc bad"><b>20~25일 사용분 · 전전월</b><p>청구 기간에는 <u>포함</u><br>상신 입금에는 <u>미포함</u><br>→ 전월에 남아 있던 금액으로 메워야 함</p><span>펑크 위험</span></div>
-  <div class="cyzc good"><b>20~25일 사용분 · 전월</b><p>상신으로 <u>추가 입금</u><br>청구 기간에는 <u>미포함</u><br>→ 남겨 두면 다음 달 초 사용분을 메워 줌</p><span>커버</span></div>
- </div>
- <div class="cyend"><b>결론</b> 월초에 한꺼번에 많이 쓰면 <em class="r">펑크</em> · 월말에 쓰면 <em class="g">커버</em></div>
+ <div class="cyhd"><small>다음 결제</small><b id="cyPay"></b></div>
+ <div class="cysv" id="cysv"></div>
+ <div class="cyrule"><div class="bad"><b>펑크</b><span id="cyR1"></span></div><div class="good"><b>커버</b><span id="cyR2"></span></div></div>
+ <div class="cytb"><div><small>청구</small><span>전전월 20일 ~ 전월 19일 → <u>5일 결제</u></span></div><div><small>상신</small><span>전전월 26일 ~ 전월 25일 → <u>3~4일 입금</u></span></div><div><small>초기화</small><span>매달 <u>20일</u> · <u>26일</u>부터 다시 사용</span></div></div>
+ <div class="cyend"><b>결론</b> 월초에 한꺼번에 쓰면 <em class="r">펑크</em> · 월말에 쓰면 <em class="g">커버</em></div>
 </div></div></div>
 <style id="cycss">
 html body .topr .cyb{min-height:30px;padding:0 6px 0 10px;display:inline-flex;align-items:center;gap:6px;background:rgba(94,255,200,.06);border:1px solid #5effc8;color:#c9fff0;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 10px -3px #5effc8}
 html body .topr .cyb i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;background:#5effc8;color:#04211b;font-weight:900;font-size:11px}
-.cyov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:cyf .2s ease}
+.cyov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:cyf .2s ease}
 .cyov[hidden]{display:none}
 @keyframes cyf{from{opacity:0}}
-.cyw{width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#07090b;color:#e8f3f0;border:1px solid #1f2b2e;box-shadow:0 0 0 1px #5effc833,0 30px 80px -20px #000,0 0 50px -20px #5effc8;animation:cyu .25s ease}
-@keyframes cyu{from{transform:translateY(10px);opacity:.4}}
+.cyw{width:min(520px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#07090b;color:#e8f3f0;border:1px solid #1f2b2e;box-shadow:0 0 0 1px #5effc833,0 30px 80px -20px #000,0 0 50px -20px #5effc8}
 .cyh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 6px 0 14px;background:#0c1113;border-bottom:1px solid #1f2b2e;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5effc8}
 .cyx{width:30px;height:28px;border:0;background:transparent;color:#9fb0b0;font-size:15px;cursor:pointer}
 .cyb2{padding:16px 14px 18px;display:grid;gap:14px}
-.cynow{padding:12px 14px;border:1px solid #5effc855;background:linear-gradient(135deg,rgba(94,255,200,.1),rgba(94,230,255,.04));font-size:13.5px;line-height:1.6}
-.cynow b{color:#5effc8}.cynow .k{font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7fe9ff;display:block;margin-bottom:4px}
-.cytl{padding:12px 12px 10px;background:#0b0f11;border:1px solid #1c2528}
-.cyax{position:relative;height:18px;margin-left:66px;font:10.5px ui-monospace,Menlo,monospace;color:#8aa}
-.cyax span{position:absolute;translate:-50% 0;white-space:nowrap}
-.cyr{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:4px;margin-top:8px}
-.cyr b{font-size:12px;color:#cfe}
-.cyr em{grid-column:2;font-style:normal;font:11px ui-monospace,Menlo,monospace;color:#8aa;text-align:right}
-.cytrk{position:relative;height:22px;background:#12181b}
-.seg{position:absolute;top:0;bottom:0}
-.seg.bl{background:linear-gradient(90deg,#2b5ea8,#3a78cf)}.seg.gn{background:linear-gradient(90deg,#1d7a5c,#25a07a)}
-.seg.pk{background:#c0392b;box-shadow:0 0 10px -2px #ff5b4a}.seg.cv{background:#5effc8;box-shadow:0 0 12px -2px #5effc8}
-.cylg{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font-size:11px;color:#9ab}
-.cylg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}.cylg i.pk{background:#c0392b}.cylg i.cv{background:#5effc8}
-.cygrid{display:grid;gap:8px}
-.cyc{padding:11px 13px;border:1px solid #1f2b2e;background:#0b0f11}
-.cyc small{font:700 10.5px ui-monospace,Menlo,monospace;color:#5effc8;letter-spacing:.1em}
-.cyc b{display:block;font-size:14.5px;margin:2px 0 4px}
-.cyc p,.cyzc p{margin:0;font-size:13px;line-height:1.6;color:#b9c9c6}
+.cyhd small{display:block;font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#7fe9ff}
+.cyhd b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cysv svg{display:block;width:100%;height:auto}
+.cyrule{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cyrule>div{padding:10px 12px;border:1px solid;font-size:13px;line-height:1.5}
+.cyrule b{display:block;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;margin-bottom:3px}
+.cyrule .bad{border-color:#e5484d88;background:rgba(229,72,77,.1)}.cyrule .bad b{color:#ff8a7d}
+.cyrule .good{border-color:#5effc888;background:rgba(94,255,200,.07)}.cyrule .good b{color:#5effc8}
+.cytb{display:grid;border:1px solid #1f2b2e}
+.cytb>div{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:8px 12px;font-size:13px;border-top:1px solid #1a2326}.cytb>div:first-child{border-top:0}
+.cytb small{font:700 11px ui-monospace,Menlo,monospace;color:#7fe9ff;align-self:center}
 .cyb2 u{text-decoration:none;color:#fff;font-weight:700}
-.cyz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cyzc{position:relative;padding:12px 12px 32px;border:1px solid}
-.cyzc b{display:block;font-size:13px;margin-bottom:6px}
-.cyzc span{position:absolute;left:12px;bottom:10px;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:2px 7px}
-.cyzc.bad{border-color:#c0392b88;background:rgba(192,57,43,.1)}.cyzc.bad b{color:#ff8a7d}.cyzc.bad span{background:#c0392b;color:#fff}
-.cyzc.good{border-color:#5effc888;background:rgba(94,255,200,.07)}.cyzc.good b{color:#5effc8}.cyzc.good span{background:#5effc8;color:#04211b}
 .cyend{padding:12px 14px;border-left:3px solid #5effc8;background:#0e1416;font-size:14px;line-height:1.55}
 .cyend b{color:#5effc8;margin-right:8px;font:800 11.5px ui-monospace,Menlo,monospace;letter-spacing:.1em}
 .cyend em{font-style:normal;font-weight:800}.cyend .r{color:#ff8a7d}.cyend .g{color:#5effc8}
-@media(max-width:380px){.cyz{grid-template-columns:1fr}}
 </style>
 <script>(function(){const $=i=>document.getElementById(i),ov=$('cyov');if(!ov)return;
 const md=d=>(d.getMonth()+1)+'/'+d.getDate();
 function fill(){const t=new Date(),y=t.getFullYear(),m=t.getMonth();
-  /* 다음 결제일(5일) 기준: 오늘이 5일 지났으면 다음 달 5일 */
   const pay=new Date(y,m+(t.getDate()>5?1:0),5),pm=pay.getMonth(),py=pay.getFullYear();
-  const a0=new Date(py,pm-2,20),a1=new Date(py,pm-1,19),b0=new Date(py,pm-2,26),b1=new Date(py,pm-1,25);
-  const nx=new Date(py,pm-1,20),nxe=new Date(py,pm-1,25);
-  $('cynow').innerHTML='<span class="k">NEXT PAYMENT</span><b>'+(pm+1)+'월 5일 결제</b> · 청구 '+md(a0)+'~'+md(a1)+' 사용분<br>상신 '+md(b0)+'~'+md(b1)+' 사용분 → <b>'+(pm+1)+'/3~4 입금</b> · 20일 초기화 · 26일부터 다시 사용';
-  /* 타임라인: a0(20일) ~ b1(25일) */
-  const T0=a0.getTime(),T1=b1.getTime()+864e5,W=T1-T0,pct=d=>((d.getTime()-T0)/W*100).toFixed(2)+'%',wd=(x,z)=>((z.getTime()+864e5-x.getTime())/W*100).toFixed(2)+'%';
-  const set=(id,x,z)=>{const e=$(id);e.style.left=pct(x);e.style.width=wd(x,z)};
-  const a20e=new Date(py,pm-2,25);set('sgA1',a0,a20e);set('sgA2',b0,a1);set('sgB1',b0,new Date(py,pm-1,19));set('sgB2',nx,b1);
-  $('cyax').innerHTML=[a0,b0,nx,b1].map((d,i)=>'<span style="left:'+(((d.getTime()-T0)+(i===3?864e5:0))/W*100).toFixed(2)+'%">'+md(d)+'</span>').join('');
-  $('cyA').textContent='→ '+(pm+1)+'/5 결제';$('cyB').textContent='→ '+(pm+1)+'/3~4 입금 · 5일 결제'}
+  const D=(mo,d)=>new Date(py,pm+mo,d);
+  const a0=D(-2,20),a5=D(-2,25),b0=D(-2,26),a1=D(-1,19),n0=D(-1,20),b1=D(-1,25),in0=D(0,3),pd=D(0,5);
+  $('cyPay').textContent=(pm+1)+'월 5일 결제';
+  /* SVG 타임라인 */
+  const W=400,L=14,R=388,T0=a0.getTime(),T1=pd.getTime()+864e5,X=d=>L+(d.getTime()-T0)/(T1-T0)*(R-L),XE=d=>X(new Date(d.getTime()+864e5));
+  const bar=(y,x0,x1,c,txt,tc)=>'<rect x="'+x0.toFixed(1)+'" y="'+y+'" width="'+(x1-x0).toFixed(1)+'" height="30" fill="'+c+'"/><text x="'+((x0+x1)/2).toFixed(1)+'" y="'+(y+20)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="'+(tc||'#fff')+'">'+txt+'</text>';
+  const tick=(d,lab,c,yy)=>{const x=X(d);return '<line x1="'+x.toFixed(1)+'" y1="34" x2="'+x.toFixed(1)+'" y2="176" stroke="'+c+'" stroke-dasharray="2 3" opacity=".5"/><text x="'+x.toFixed(1)+'" y="'+(yy||26)+'" text-anchor="middle" font-size="11" fill="'+c+'" font-family="ui-monospace,Menlo,monospace">'+lab+'</text>'};
+  let g='<svg viewBox="0 0 '+W+' 236" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard,Noto Sans KR,sans-serif">';
+  g+='<rect x="0" y="0" width="'+W+'" height="236" fill="#0b0f11"/>';
+  g+=tick(a0,md(a0),'#ff8a7d')+tick(b0,md(b0),'#9fd',14)+tick(n0,md(n0),'#5effc8')+tick(b1,md(b1),'#9fd',14)+tick(pd,md(pd),'#fff');
+  /* 청구 */
+  g+='<text x="'+L+'" y="54" font-size="11.5" fill="#9ab" font-weight="700">청구 → 5일에 카드값으로 나감</text>';
+  g+=bar(60,X(a0),XE(a5),'#e5484d','',null)+bar(60,XE(a5),XE(a1),'#2f6fd0',md(a0)+' ~ '+md(a1));
+  /* 상신 */
+  g+='<text x="'+L+'" y="114" font-size="11.5" fill="#9ab" font-weight="700">상신 → 3~4일에 회사가 입금</text>';
+  g+=bar(120,X(b0),X(n0),'#1d9a74','',null)+bar(120,X(n0),XE(b1),'#5effc8','',null)+'<text x="'+((X(b0)+XE(b1))/2).toFixed(1)+'" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">'+md(b0)+' ~ '+md(b1)+'</text>';
+  /* 입금·결제 핀 */
+  g+='<rect x="'+(X(in0)-2).toFixed(1)+'" y="120" width="'+(XE(D(0,4))-X(in0)+4).toFixed(1)+'" height="30" fill="none" stroke="#5effc8" stroke-width="1.5"/><text x="'+((X(in0)+XE(D(0,4)))/2).toFixed(1)+'" y="168" text-anchor="middle" font-size="10.5" fill="#5effc8">입금</text>';
+  g+='<rect x="'+(X(pd)-1).toFixed(1)+'" y="60" width="'+(XE(pd)-X(pd)+2).toFixed(1)+'" height="30" fill="#fff"/><text x="'+(XE(pd)).toFixed(1)+'" y="104" text-anchor="end" font-size="10.5" fill="#fff">결제</text>';
+  /* 구간 설명 괄호 */
+  const br=(x0,x1,c,t1,t2,anchor)=>{const xm=(x0+x1)/2;return '<path d="M'+x0.toFixed(1)+' 184 V190 H'+x1.toFixed(1)+' V184" fill="none" stroke="'+c+'" stroke-width="2"/><text x="'+xm.toFixed(1)+'" y="208" text-anchor="'+anchor+'" font-size="12" font-weight="800" fill="'+c+'">'+t1+'</text><text x="'+xm.toFixed(1)+'" y="225" text-anchor="'+anchor+'" font-size="11" fill="#b9c9c6">'+t2+'</text>'};
+  g+=br(X(a0),XE(a5),'#ff8a7d','펑크 '+md(a0)+'~'+md(a5),'청구O · 입금X','start');
+  g+=br(X(n0),XE(b1),'#5effc8','커버 '+md(n0)+'~'+md(b1),'입금O · 청구X','middle');
+  g+='</svg>';
+  $('cysv').innerHTML=g;
+  $('cyR1').textContent=md(a0)+'~'+md(a5)+' 사용분은 카드값엔 잡히는데 회사 입금엔 빠져요 → 남은 돈으로 메워야 해요';
+  $('cyR2').textContent=md(n0)+'~'+md(b1)+' 사용분은 입금은 먼저 되고 카드값은 다음 달 → 남겨 두면 여유가 생겨요'}
 $('cycB').addEventListener('click',()=>{fill();ov.hidden=false});
 $('cyx').addEventListener('click',()=>ov.hidden=true);ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.hidden=true})})();</script></body></html>
