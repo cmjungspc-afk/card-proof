@@ -532,6 +532,20 @@ html body .paper .zm button{min-height:30px!important;min-width:30px!important;f
 html body .paper .zm b{min-width:40px!important;font-size:12px!important;font-family:ui-monospace,Menlo,monospace}
 html body .paper .zm .fit{font-size:12px!important;padding:0 8px!important}
 .sec{margin-top:30px!important}
+</style>
+<style id="tools2">
+/* 선명하게 보정은 섹션 제목 오른쪽 아래(뒤로가기 밑) · 확대 버튼은 PC에서만 작게 − + */
+html body .sec .shp{order:4;margin:0 0 0 auto!important;font-size:12.5px!important;color:var(--mute);gap:6px!important;white-space:nowrap}
+html body .sec>span{flex:1 1 0!important;flex-basis:auto!important;order:3}
+html body .sec{flex-wrap:wrap}
+html body .sec h2{flex:1 1 calc(100% - 150px)}html body .sec:not(:has(.secb)) h2{flex-basis:100%}
+html body .sec .secb{order:2}
+html body .sec>span,html body .sec .shp{margin-top:4px!important}
+@media (pointer:coarse){html body .paper .ph{display:none!important}}
+html body .paper .ph{justify-content:flex-end!important;padding:4px 6px!important;background:transparent!important;border-bottom:0!important;position:absolute;right:6px;top:32px;z-index:4}
+html body .paper .zm{background:var(--win);border:1px solid var(--winline)!important}
+html body .paper .zm .fit,html body .paper .zm b{display:none!important}
+html body .paper .zm button{min-height:26px!important;min-width:26px!important;font-size:13px!important;padding:0!important}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -609,11 +623,11 @@ setTimeout(tick,260);setTimeout(end,4200)})();</script></div><!--/boot-->
 <div class="msg" id="msg" hidden></div>
 <div class="dlg" id="pick"><div class="box"><h2>어느 탭에 넣을까요?</h2><div style="font-size:13px;color:var(--mute)">사진 <b id="pc"></b>장 · 한 장이 한 줄이 됩니다</div><div class="thumbs" id="pt"></div><div class="types" id="ptypes"></div><div style="margin-top:12px;text-align:right"><button class="btn" id="pcancel">취소</button></div></div></div>
 <div class="dlg zoom" id="zoom"><div class="box"><img id="zimg" alt="영수증 원본"><div style="text-align:right;margin-top:10px"><button class="btn" id="zclose">닫기</button></div></div></div>
-<div class="sec"><h2>2. 집계표 및 증빙</h2><span>회사 양식 그대로 · 엑셀과 같은 순서</span><button class="btn secb" id="undo" disabled>↶ 뒤로가기</button></div>
+<div class="sec"><h2>2. 집계표 및 증빙</h2><span>회사 양식 그대로 · 엑셀과 같은 순서</span><button class="btn secb" id="undo" disabled>↶ 뒤로가기</button><label class="shp"><input type="checkbox" id="sharp" checked>선명하게 보정</label></div>
 <button type="button" class="rr" id="reread" hidden><i class="rri">⟳</i><span class="rrt"><b id="rrN">미확인 건 다시 읽기</b><small>AI가 못 읽었거나 ? 표시가 있는 줄만 다시 읽어요 · 눌러 주세요</small></span><i class="rra">›</i></button>
 <section class="paper" data-win="집계표_및_증빙.xlsx">
   <div class="ph"><span>두 손가락으로 확대·축소 · 줄을 누르면 수정</span>
-    <label class="shp"><input type="checkbox" id="sharp" checked>선명하게 보정</label><span class="zm"><button id="zout" aria-label="축소">－</button><b id="zval">100%</b><button id="zin" aria-label="확대">＋</button><button class="fit" id="zfit">표 맞춤</button><button class="fit" id="zall">전체</button></span></div>
+    <span class="zm"><button id="zout" aria-label="축소">－</button><b id="zval">100%</b><button id="zin" aria-label="확대">＋</button><button class="fit" id="zfit">표 맞춤</button><button class="fit" id="zall">전체</button></span></div>
   <div id="vp"><div class="sheet" id="drop">
     <div>
       <div class="ttl"><b>■ 집계표</b><span>← 총액 기준으로 작성</span></div>
