@@ -546,6 +546,34 @@ html body .paper .ph{justify-content:flex-end!important;padding:4px 6px!importan
 html body .paper .zm{background:var(--win);border:1px solid var(--winline)!important}
 html body .paper .zm .fit,html body .paper .zm b{display:none!important}
 html body .paper .zm button{min-height:26px!important;min-width:26px!important;font-size:13px!important;padding:0!important}
+</style>
+<style id="alive">
+/* 2) 은은한 빛: 격자 위로 시안 빛이 천천히 흐름 · 고른 탭 밑줄이 살짝 빛남 */
+html body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+ background:radial-gradient(38% 30% at 30% 35%,color-mix(in srgb,var(--cy) 13%,transparent),transparent 70%),radial-gradient(30% 26% at 72% 70%,color-mix(in srgb,#5effc8 10%,transparent),transparent 70%);
+ animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-6%,-4%) rotate(0)}50%{transform:translate(5%,3%) rotate(8deg)}100%{transform:translate(-2%,6%) rotate(-6deg)}}
+:root[data-theme=light] body::before{opacity:.6}
+.tab[aria-selected=true]{animation:tabglow .9s ease-out}
+@keyframes tabglow{0%{box-shadow:inset 0 -2px 0 var(--cy),0 0 0 0 color-mix(in srgb,var(--cy) 60%,transparent)}60%{box-shadow:inset 0 -2px 0 var(--cy),0 6px 22px -4px color-mix(in srgb,var(--cy) 70%,transparent)}100%{box-shadow:inset 0 -2px 0 var(--cy),0 0 0 0 transparent}}
+.sec::after{animation:secg 4s ease-in-out infinite}
+@keyframes secg{50%{box-shadow:0 0 12px var(--cy);opacity:.75}}
+/* 3) 스캔: 읽는 중인 증빙 사진 위를 시안 줄이 위아래로 훑음 · 읽어낸 줄은 차례로 켜짐 */
+html body .card.busy{position:relative;overflow:hidden}
+html body .card.busy::after{content:"";position:absolute;left:0;right:0;top:0;height:42px;pointer-events:none;z-index:2;
+ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--cy) 35%,transparent) 70%,var(--cy) 96%,transparent);box-shadow:0 6px 18px -2px var(--cy);
+ animation:scan 1.6s cubic-bezier(.45,.05,.55,.95) infinite alternate!important}
+@keyframes scan{from{transform:translateY(-42px)}to{transform:translateY(var(--evh,300px))}}
+html body .card.busy img{filter:saturate(.6) brightness(.9)}
+html body tr.rd{background-image:linear-gradient(100deg,transparent 38%,color-mix(in srgb,var(--cy) 45%,transparent) 50%,transparent 62%)!important;animation:sweep 1.1s linear infinite!important}
+html body tr.rd .rdt{color:var(--cy)!important;font-family:ui-monospace,Menlo,monospace}
+html body tr.rd .rdt::after{content:"_";animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+html body tr.lit td{animation:lit 1.5s ease-out both}
+@keyframes lit{0%{background:color-mix(in srgb,var(--cy) 55%,transparent);box-shadow:inset 0 0 0 1px var(--cy)}100%{}}
+html body .card.lit{animation:clit 1.5s ease-out}
+@keyframes clit{0%{box-shadow:0 0 0 2px var(--cy),0 0 24px var(--cy)}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){html body::before,.tab[aria-selected=true],.sec::after,html body .card.busy::after,html body tr.rd,html body tr.lit td,html body .card.lit{animation:none!important}}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -830,7 +858,7 @@ function render(){{const b=$('reread');if(b){const n=rrRows().length;b.hidden=!n
     el('div',{class:'kpi'+((nq||nm)?' kq':''),onclick:()=>{const r=rows.find(r=>Object.keys(flags(r)).length)||rows.find(r=>r.mark);if(r){S.sel=r.id;render();$('edit').scrollIntoView({behavior:'smooth',block:'start'})}}},el('small',{text:'확인필요'+(nq&&nm?' · ! '+nm+'건':'')}),el('b',{text:nq?nq+'건 →':nm?'! '+nm+'건 →':'없음'})));
   rows.forEach((r,i)=>{
     const a=rowAmounts(r),F=flags(r);
-    const tr=el('tr',{class:'data'+(r.cancel?' cx':'')+(r.mark?' mk':'')+(r.busy?' rd':'')+(S.sel===r.id?' sel':''),onclick:()=>{S.sel=r.id;render();$('edit').scrollIntoView({behavior:'smooth',block:'start'})}},
+    const tr=el('tr',{class:'data'+(r.cancel?' cx':'')+(r.mark?' mk':'')+(r.busy?' rd':'')+(r.lit&&Date.now()-r.lit<1600?' lit':'')+(S.sel===r.id?' sel':''),onclick:()=>{S.sel=r.id;render();$('edit').scrollIntoView({behavior:'smooth',block:'start'})}},
       el('td',{class:'c evn',text:String(i+1),title:'누르면 이 번호 증빙부터 보기',onclick:e=>{const L=evList(rows),k=L.findIndex(x=>x.r===r);if(k>=0){e.stopPropagation();openEv(L,k)}}}),el('td',{class:'c'},r.busy?el('span',{class:'rdt',text:'AI'}):(r.vendor||''),F.vendor&&Qm(F.vendor)),
       el('td',{class:'d',title:detailText(S.tab,r,i+1)+(r.mark&&r.memo?' · '+r.memo:'')},r.mark?el('span',{class:'bang',title:r.memo||'직접 표시',text:'!'}):null,r.busy?el('span',{class:'rdt',text:'영수증 확인 중이에요…'}):detailText(S.tab,r,i+1),r.mark&&r.memo?el('span',{class:'mmo',text:' · '+r.memo}):null,F.items&&Qm(F.items)),
       el('td',{class:'n'},won(a.total),F.total&&Qm(F.total)),el('td',{class:'n'},won(a.supply),F.supply&&Qm(F.supply)));
@@ -839,12 +867,12 @@ function render(){{const b=$('reread');if(b){const n=rrRows().length;b.hidden=!n
   for(let i=rows.length;i<Math.max(12,rows.length);i++)tb.append(el('tr',{},el('td'),el('td'),el('td'),el('td',{class:'n'}),el('td',{class:'n',text:'0'})));
   // evidence: 10 per band
   const imgs=evList(rows);
-  const ev=$('ev'),sig=S.month+S.tab+'|'+imgs.map(x=>x.r.id+'/'+x.label+(x.r.busy?'b':'')+(x.m.aid||'')).join(',');
+  const ev=$('ev'),sig=S.month+S.tab+'|'+imgs.map(x=>x.r.id+'/'+x.label+(x.r.busy?'b':'')+(x.r.lit&&Date.now()-x.r.lit<1600?'l':'')+(x.m.aid||'')).join(',');
   const same=ev._sig===sig;ev._sig=sig;
   if(!same){ev.replaceChildren();
   if(!imgs.length)ev.append(el('div',{class:'empty'},el('div',{text:'영수증 사진을 끌어다 놓거나 붙여넣기(Ctrl+V)'}),el('div',{style:'margin-top:6px;font-size:12px',text:'사진을 넣으면 탭(유형)을 고르고, AI가 업체·품목·금액을 읽어 채웁니다'})));
   for(let b=0;b<imgs.length;b+=10){
-    ev.append(el('div',{class:'band'},...imgs.slice(b,b+10).map(x=>el('div',{class:'card'+(x.r.busy?' busy':'')},el('div',{text:x.label,style:'cursor:pointer',onclick:()=>openEv(imgs,imgs.indexOf(x))}),thumbImg(x,()=>openEv(imgs,imgs.indexOf(x))),
+    ev.append(el('div',{class:'band'},...imgs.slice(b,b+10).map(x=>el('div',{class:'card'+(x.r.busy?' busy':'')+(x.r.lit&&Date.now()-x.r.lit<1600?' lit':'')},el('div',{text:x.label,style:'cursor:pointer',onclick:()=>openEv(imgs,imgs.indexOf(x))}),thumbImg(x,()=>openEv(imgs,imgs.indexOf(x))),
       el('button',{class:'dlb',onclick:e=>saveOne(x,e.currentTarget)},'↓ 받기')))));
   }
   }
@@ -1018,7 +1046,7 @@ async function readRows(rows){
       if(e&&e.code==='rate_limited')msg(e.quota==='오늘 무료 한도 소진'?'Gemini API 키의 오늘 무료 사용 한도가 다 찼어요. 내일 다시 읽거나, 키에 결제를 연결하면 바로 풀려요.':'Gemini 사용 한도에 걸렸어요. 1분쯤 뒤 위쪽 「? 줄 다시 읽기」를 눌러 주세요.');
       if(e&&e.code==='not_granted'){msg('AI 읽기 권한이 없어 직접 입력 모드로 전환합니다.');sample=null}
     }
-    ENG.step(5);r.busy=false;busy--;if(DRAFT&&DRAFT.id===r.id)DRAFT=null;commit({hist:false});ENG.next();
+    ENG.step(5);r.busy=false;r.lit=Date.now();busy--;if(DRAFT&&DRAFT.id===r.id)DRAFT=null;commit({hist:false});ENG.next();
   }};
   await Promise.all(Array.from({length:Math.min(4,rows.length)},worker));
   sfx.ok();
