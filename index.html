@@ -729,7 +729,7 @@ const PROMPT=`이 이미지는 한국 법인카드 결제 증빙(온라인 주�
 [note] 글자가 잘 안 보이거나 확신이 없을 때만 짧게, 아니면 빈 문자열.`;
 const ENG={STEPS:['이미지 전처리 · 해상도 정규화','Gemini Vision 엔진 전송','레이아웃 · 텍스트 인식 (OCR)','구매처 · 품목 · 금액 구조화','부가세 · 면세 검증','집계표 반영 · 클라우드 동기화'],t0:0,n:0,k:0,tm:null,hide:null,
   open(n){clearTimeout(this.hide);this.n=n;this.k=0;this.t0=performance.now();$('aip').classList.add('on');$('aip').classList.remove('done');$('ait').textContent='영수증 분석 중';this.sub();this.draw(-1)},
-  sub(extra){const el=(performance.now()-this.t0)/1000;$('ais').textContent=`${Math.min(this.k+1,this.n)} / ${this.n}장 · 경과 ${el.toFixed(1)}s`+(extra?` · ${extra}`:'');$('aibar').style.width=(this.k/this.n*100)+'%'},
+  sub(extra){const el=(performance.now()-this.t0)/1000;$('ais').textContent=`${this.k} / ${this.n}장 완료 · 경과 ${el.toFixed(1)}s`+(extra?` · ${extra}`:'');$('aibar').style.width=(this.k/this.n*100)+'%'},
   draw(cur){$('aist').replaceChildren(...this.STEPS.map((t,i)=>el('li',{class:i<cur?'ok':i===cur?'run':''},el('b'),t,i<cur?el('small',{text:'완료'}):i===cur?el('small',{text:'진행 중'}):null)))},
   step(i){clearInterval(this.tm);this.draw(i);this.sub();if(i===2){let j=2;this.tm=setInterval(()=>{if(j<3){j++;this.draw(j)}this.sub()},900)}},
   next(){clearInterval(this.tm);this.k++;this.sub()},
@@ -739,7 +739,9 @@ const ENG={STEPS:['이미지 전처리 · 해상도 정규화','Gemini Vision �
 async function readRows(rows){
   if(!sample)return;
   rows.forEach(r=>r.busy=true);busy+=rows.length;render();ENG.open(rows.length);
-  for(const r of rows){
+  // 3장씩 동시에 읽기 (한 장씩 차례로 읽으면 장 수만큼 오래 걸림)
+  const queue=[...rows];
+  const worker=async()=>{for(let r;(r=queue.shift());){
     try{
       ENG.step(0);await ensureImg(r.imgs[0]);const blob=await aiBlob(r.imgs[0]);
       ENG.step(1);await new Promise(z=>setTimeout(z,180));ENG.step(2);
@@ -757,7 +759,8 @@ async function readRows(rows){
       if(e&&e.code==='not_granted'){msg('AI 읽기 권한이 없어 직접 입력 모드로 전환합니다.');sample=null}
     }
     ENG.step(5);r.busy=false;busy--;if(DRAFT&&DRAFT.id===r.id)DRAFT=null;commit({hist:false});ENG.next();
-  }
+  }};
+  await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));
   sfx.ok();
   const bad=rows.filter(r=>Object.keys(flags(r)).length).length;ENG.close(!bad,bad);
   msg(bad?`${bad}건에 ? 표시가 있어요 — 해당 줄을 눌러 확인해 주세요.`:'');
@@ -1018,6 +1021,7 @@ render();
 const FIREBASE_CONFIG={apiKey:"AIzaSyBy8GhM0rYgga2e0OzxB01V1f9pi8OHw00",authDomain:"card-proof.firebaseapp.com",projectId:"card-proof",storageBucket:"card-proof.firebasestorage.app",messagingSenderId:"1050509102108",appId:"1:1050509102108:web:f2067e215b9e583cd723d9"};
 let GEMINI_KEY="";  // 키는 코드에 넣지 않고, 로그인 후 Firestore(우리 계정만 읽기 가능)에 저장해 불러옴
 const GEMINI_MODEL="gemini-flash-latest";
+const THINK=[{thinkingLevel:"minimal"},{thinkingLevel:"low"},{thinkingBudget:0},null];let THINK_I=0;
 let FS=null,AUTH=null;
 try{firebase.initializeApp(FIREBASE_CONFIG);FS=firebase.firestore();AUTH=firebase.auth()}catch(e){msg('Firebase를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
 // --- 사진 저장: Firestore에 원본을 조각(약 700KB)으로 나눠 저장 (Storage 유료 없이)
@@ -1048,8 +1052,16 @@ function geminiSample(){
   const f=async()=>({text:''});f.limits=async()=>({images:true});
   f.json=async(prompt,opts={})=>{
     const parts=[{text:prompt}];for(const im of opts.images||[])parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b2b64(im)}});
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
-      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+    // 영수증 읽기는 단순 추출이라 '생각' 단계를 최소로 → 속도 크게 개선. 모델이 그 설정을 모르면 한 단계씩 내려서 재시도
+    let res;
+    for(let tries=0;;tries++){
+      const tc=THINK[THINK_I];
+      res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
+        body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:0},tc?{thinkingConfig:tc}:{})})});
+      if(res.status===400&&tc&&THINK_I<THINK.length-1){const t=await res.clone().text();if(/thinking/i.test(t)){if(THINK[THINK_I]===tc)THINK_I++;continue}}
+      if((res.status===429||res.status===503)&&tries<3){await new Promise(z=>setTimeout(z,2500*(tries+1)));continue}
+      break;
+    }
     if(!res.ok){const t=await res.text();throw {code:res.status===429?'rate_limited':'http_'+res.status,message:t.slice(0,200)}}
     const j=await res.json(),txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
     return JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());
