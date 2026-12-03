@@ -495,6 +495,43 @@ html body .toast.ok::before{background:transparent!important;color:var(--acc-ink
 .shp input,.chk input,input[type=checkbox]{accent-color:var(--ink)!important}
 .kpi.kq{background:var(--acc-soft)!important}.kpi.kq b{color:var(--ink)!important}
 .btn.inst::after{display:none!important}
+</style>
+<style id="cyber">
+/* 컴퓨터·살짝 사이버: 흑백 바탕 + 얼음빛 시안 한 점, 모노스페이스 라벨, 모서리 브래킷, 얇은 격자 */
+:root{--cy:#0a8fa8;--grid:#e3e6ea}
+:root[data-theme=dark]{--cy:#5ee6ff;--grid:#121519}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cy:#5ee6ff;--grid:#121519}}
+html body{background:var(--desk) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 24px,var(--desk) linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 100%!important;background-color:var(--desk)!important}
+.mono,.osbar span,.sumrow::before,.paper::before,.app .kick,.sec>span,.kpi small,.tab small{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace!important}
+/* 제목줄: 신호등 대신  ▍라벨 ……… — □ ✕ */
+.osbar i{display:none!important}
+.osbar{background:#050607!important;border-bottom:1px solid #1d2227!important;padding:0 12px!important;height:28px!important;color:#8b949e!important}
+.osbar::before{content:"";width:6px;height:12px;background:var(--cy);box-shadow:0 0 8px var(--cy);flex:none}
+.osbar span{margin-left:8px!important;font-size:11px;letter-spacing:.12em;text-transform:uppercase;flex:1}
+.osbar::after{content:"";width:54px;height:12px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='12'%3E%3Cg fill='none' stroke='%23888' stroke-width='1.4'%3E%3Cpath d='M2 6h8'/%3E%3Crect x='22' y='1.5' width='9' height='9'/%3E%3Cpath d='M43 1.5l9 9M52 1.5l-9 9'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
+.sumrow::before,.paper::before{background-image:linear-gradient(var(--cy),var(--cy)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='12'%3E%3Cg fill='none' stroke='%23888' stroke-width='1.4'%3E%3Cpath d='M2 6h8'/%3E%3Crect x='22' y='1.5' width='9' height='9'/%3E%3Cpath d='M43 1.5l9 9M52 1.5l-9 9'/%3E%3C/g%3E%3C/svg%3E")!important;background-size:6px 12px,54px 12px!important;background-position:12px 50%,calc(100% - 12px) 50%!important;background-repeat:no-repeat!important;background-color:var(--winbar)!important;padding-left:26px!important;font-size:11px!important;height:28px!important;letter-spacing:.12em!important;color:var(--mute)!important}
+/* 모서리 브래킷 */
+.app,.sumrow,.paper{position:relative}
+.app::before,.paper::after{content:"";position:absolute;inset:-1px;pointer-events:none;z-index:3;
+ background:linear-gradient(var(--cy),var(--cy)) 0 0/12px 1.5px,linear-gradient(var(--cy),var(--cy)) 0 0/1.5px 12px,linear-gradient(var(--cy),var(--cy)) 100% 0/12px 1.5px,linear-gradient(var(--cy),var(--cy)) 100% 0/1.5px 12px,linear-gradient(var(--cy),var(--cy)) 0 100%/12px 1.5px,linear-gradient(var(--cy),var(--cy)) 0 100%/1.5px 12px,linear-gradient(var(--cy),var(--cy)) 100% 100%/12px 1.5px,linear-gradient(var(--cy),var(--cy)) 100% 100%/1.5px 12px;background-repeat:no-repeat}
+.app .kick{color:var(--cy)!important;letter-spacing:.14em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .kick::before{content:"> "}
+/* 섹션: 01 / 제목 */
+.sec{counter-increment:sx}.sec h2::before{content:"// ";font:600 13px ui-monospace,Menlo,monospace;color:var(--cy);letter-spacing:.06em;vertical-align:2px}
+body{counter-reset:sx}
+.sec::after{background:var(--cy)!important;box-shadow:0 0 6px var(--cy)}
+.tabs{border-bottom-color:var(--ink)!important}
+.tab[aria-selected=true]{box-shadow:inset 0 -2px 0 var(--cy)!important}
+.kpi b{font-variant-numeric:tabular-nums}
+/* 집계표 위 도구줄: 한 줄로 얇게 */
+html body .paper .ph{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center;gap:8px!important;padding:6px 8px!important;min-height:0}
+html body .paper .ph>span:first-child{display:none!important}
+html body .paper .shp{margin:0!important;font-size:12px!important;gap:5px!important}
+html body .paper .zm{flex:none}
+html body .paper .zm button{min-height:30px!important;min-width:30px!important;font-size:14px!important;padding:0 6px}
+html body .paper .zm b{min-width:40px!important;font-size:12px!important;font-family:ui-monospace,Menlo,monospace}
+html body .paper .zm .fit{font-size:12px!important;padding:0 8px!important}
+.sec{margin-top:30px!important}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
