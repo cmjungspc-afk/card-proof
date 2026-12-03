@@ -574,6 +574,11 @@ html body tr.lit td{animation:lit 1.5s ease-out both}
 html body .card.lit{animation:clit 1.5s ease-out}
 @keyframes clit{0%{box-shadow:0 0 0 2px var(--cy),0 0 24px var(--cy)}100%{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){html body::before,.tab[aria-selected=true],.sec::after,html body .card.busy::after,html body tr.rd,html body tr.lit td,html body .card.lit{animation:none!important}}
+</style>
+<style id="foot2">
+html body .foot{grid-template-columns:1fr 1fr!important;gap:10px!important}
+html body .foot .btn{white-space:normal!important;text-align:center;justify-content:center;min-height:48px!important;padding:0 10px!important;font-size:14px!important;letter-spacing:.02em!important;line-height:1.25;overflow:hidden}
+html body .foot #clear{grid-column:auto!important}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -693,7 +698,7 @@ setTimeout(tick,260);setTimeout(end,4200)})();</script></div><!--/boot-->
 <button class="btn pri big" type="submit">로그인</button><div id="lerr" class="lerr"></div></form></div>
 <div class="foot">
   <button class="btn pri" id="xls">엑셀(집계표) 받기</button>
-  <button class="btn pri" id="png">증빙사진 한장으로 모아받기</button>
+  <button class="btn pri" id="png">증빙사진 모아받기</button>
   <button class="btn" id="sort">날짜순 정렬</button>
   <span class="sp"></span>
   <button class="btn ghost danger" id="clear">이 탭 전체 삭제</button>
@@ -1202,7 +1207,7 @@ $('png').onclick=async()=>{
     if(dl){await dl.save({filename:`법인카드 사용증빙 ${S.month} ${S.tab}.png`,data:blob});msg('');if(LAST&&LAST.pct<100)msg(`원본 대비 ${LAST.pct}%로 저장했어요 (이 기기 메모리 한계 — PC에서 받으면 100%)`);toast(LAST&&LAST.pct<100?'✓ 저장 완료':'✓ 저장 완료 · 원본 100% 무손실',true)}
     else msg('파일 저장을 쓸 수 없어요. 크롬에서 열어 주세요.');
   }catch(e){msg('저장이 취소되었거나 실패했습니다: '+(e&&e.message||''))}
-  $('png').disabled=false;$('png').textContent='증빙사진 한장으로 모아받기';
+  $('png').disabled=false;$('png').textContent='증빙사진 모아받기';
 };
 // ---------- 효과음 · BGM (WebAudio로 직접 합성, 외부 파일 없음) ----------
 const pref=(k,d)=>{try{const v=localStorage.getItem('cp_'+k);return v===null?d:v==='1'}catch(e){return d}};
