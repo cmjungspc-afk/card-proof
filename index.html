@@ -352,6 +352,7 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
     <label class="btn pri big upl">＋ 영수증 추가<input type="file" id="file" accept="image/*" multiple></label>
     <label class="btn pri big upl">＋ 폴더에서 찾기<input type="file" id="file2" multiple></label>
     <button class="btn" id="undo" disabled>↶ 뒤로가기</button>
+    <button class="btn" id="reread" hidden>⟳ ? 줄 AI 다시 읽기</button>
     <button class="btn inst" id="instBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>앱으로 설치하기</button>
     <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="tg" id="tdark" aria-pressed="false">☾ 다크</button><button class="eng off" id="tkey" title="AI 엔진 설정"><i></i><span id="tkeyt">AI 엔진 확인 중…</span></button><button class="tg" id="tout" title="로그아웃">로그아웃</button><button type="button" class="tg lnkb" onclick="(async b=>{const u=location.href.split('#')[0];let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){const t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}const o=b.dataset.t||(b.dataset.t=b.innerHTML);b.innerHTML=ok?'✓ 복사됨':'복사 실패';setTimeout(()=>b.innerHTML=o,1500)})(this)">🔗 링크 복사</button><button class="tg" id="tsnd" aria-pressed="true">소리 켜짐</button></span>
   </div>
@@ -563,7 +564,7 @@ function switchTo(m){
 }
 function setMonth(m){if(busy){msg('AI가 읽는 중이에요. 끝난 뒤에 달을 바꿔주세요.');renderMonths();return}msg('');sfx.riffle(6,.04);switchTo(m)}
 function shiftMonth(d){const [y,mo]=S.month.split('-').map(Number),t=new Date(y,mo-1+d,1);setMonth(t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'))}
-function render(){
+function render(){{const b=$('reread');if(b){const n=(S.tabs[S.tab]||[]).filter(r=>!r.busy&&!r.ok&&r.imgs.length&&Object.keys(flags(r)).length).length;b.hidden=!n||!sample;b.textContent=`⟳ ? 줄 ${n}건 AI 다시 읽기`}}
   renderMonths();renderTabs();
   const rows=S.tabs[S.tab],tb=$('tb');tb.replaceChildren();
   let st=0,ss=0;rows.forEach(r=>{const a=rowAmounts(r);st+=a.total;ss+=a.supply});
@@ -745,9 +746,12 @@ async function readRows(rows){
     try{
       ENG.step(0);await ensureImg(r.imgs[0]);const blob=await aiBlob(r.imgs[0]);
       ENG.step(1);await new Promise(z=>setTimeout(z,180));ENG.step(2);
-      const v=await sample.json(PROMPT,{images:[blob],modelTier:'default'});
+      let v=await sample.json(PROMPT,{images:[blob],modelTier:'default'});
+      const empty=x=>!x.payments.some(p=>p&&(p.vendor||p.items||Number(String(p.total).replace(/[^0-9]/g,''))));
+      if(empty(v)){ENG.sub('정밀 재분석');v=await sample.json(PROMPT,{images:[blob],deep:true})} // 빈 결과면 생각을 충분히 하게 해서 한 번 더
+      if(empty(v))throw {code:'AI 응답에 내용 없음: '+(v._raw||'').slice(0,60)};
       ENG.step(4);
-      const ps=(Array.isArray(v.payments)&&v.payments.length?v.payments:[v]).map(p=>({vendor:String(p.vendor||''),items:String(p.items||''),date:String(p.date||''),total:Math.abs(parseInt(String(p.total).replace(/[^0-9-]/g,''))||0),vat:(p.vat===null||p.vat===undefined||p.vat==='')?null:Math.abs(parseInt(String(p.vat).replace(/[^0-9-]/g,''))||0),cancel:!!p.cancel,more:!!p.more||/외\s*\d+\s*건|포함\s*총\s*\d+\s*건/.test(String(p.items||''))})).map(p=>({...p,vat:p.vat===null?p.total-Math.round(p.total/1.1):p.vat,vatGuess:p.vat===null}));
+      const ps=v.payments.map(p=>({vendor:String(p.vendor||''),items:String(p.items||''),date:String(p.date||''),total:Math.abs(parseInt(String(p.total).replace(/[^0-9-]/g,''))||0),vat:(p.vat===null||p.vat===undefined||p.vat==='')?null:Math.abs(parseInt(String(p.vat).replace(/[^0-9-]/g,''))||0),cancel:!!p.cancel,more:!!p.more||/외\s*\d+\s*건|포함\s*총\s*\d+\s*건/.test(String(p.items||''))})).map(p=>({...p,vat:p.vat===null?p.total-Math.round(p.total/1.1):p.vat,vatGuess:p.vat===null}));
       // 한 캡처 = 한 줄: 여러 결제는 합산, 제품명은 +로 연결
       const sum=k=>ps.reduce((a,p)=>a+(p.cancel?-1:1)*p[k],0),tot=sum('total');
       const names=[...new Set(ps.flatMap(p=>p.items.split('+').map(x=>x.trim()).filter(Boolean)))];
@@ -767,6 +771,7 @@ async function readRows(rows){
 }
 
 // ---------- events ----------
+$('reread').onclick=()=>{const rs=(S.tabs[S.tab]||[]).filter(r=>!r.busy&&!r.ok&&r.imgs.length&&Object.keys(flags(r)).length);rs.forEach(r=>r.note='');if(rs.length)readRows(rs)};
 window.addEventListener('error',e=>msg('오류: '+(e.message||'')));
 window.addEventListener('unhandledrejection',e=>msg('오류: '+(e.reason&&e.reason.message||e.reason||'')));
 $('file').addEventListener('change',e=>{msg(`사진 ${(e.target.files||[]).length}장 받음…`);const fs=[...(e.target.files||[])];e.target.value='';addFiles(fs).catch(err=>msg('사진 처리 중 오류: '+(err&&err.message||err)))});
@@ -1021,7 +1026,8 @@ render();
 const FIREBASE_CONFIG={apiKey:"AIzaSyBy8GhM0rYgga2e0OzxB01V1f9pi8OHw00",authDomain:"card-proof.firebaseapp.com",projectId:"card-proof",storageBucket:"card-proof.firebasestorage.app",messagingSenderId:"1050509102108",appId:"1:1050509102108:web:f2067e215b9e583cd723d9"};
 let GEMINI_KEY="";  // 키는 코드에 넣지 않고, 로그인 후 Firestore(우리 계정만 읽기 가능)에 저장해 불러옴
 const GEMINI_MODEL="gemini-flash-latest";
-const THINK=[{thinkingLevel:"minimal"},{thinkingLevel:"low"},{thinkingBudget:0},null];let THINK_I=0;
+const THINK=[{thinkingLevel:"low"},{thinkingBudget:0},null];let THINK_I=0,SCHEMA_OK=true;
+const RSCHEMA={type:"OBJECT",properties:{payments:{type:"ARRAY",items:{type:"OBJECT",properties:{vendor:{type:"STRING"},items:{type:"STRING"},date:{type:"STRING"},total:{type:"INTEGER"},vat:{type:"INTEGER",nullable:true},cancel:{type:"BOOLEAN"},more:{type:"BOOLEAN"}},required:["vendor","items","total","vat"]}},note:{type:"STRING"}},required:["payments","note"]};
 let FS=null,AUTH=null;
 try{firebase.initializeApp(FIREBASE_CONFIG);FS=firebase.firestore();AUTH=firebase.auth()}catch(e){msg('Firebase를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
 // --- 사진 저장: Firestore에 원본을 조각(약 700KB)으로 나눠 저장 (Storage 유료 없이)
@@ -1052,19 +1058,28 @@ function geminiSample(){
   const f=async()=>({text:''});f.limits=async()=>({images:true});
   f.json=async(prompt,opts={})=>{
     const parts=[{text:prompt}];for(const im of opts.images||[])parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b2b64(im)}});
-    // 영수증 읽기는 단순 추출이라 '생각' 단계를 최소로 → 속도 크게 개선. 모델이 그 설정을 모르면 한 단계씩 내려서 재시도
-    let res;
+    // 생각 단계는 낮게(속도), 응답 모양은 스키마로 고정(새 모델이 형식을 바꿔 답해도 안 깨지게). 모델이 설정을 모르면 한 단계씩 내려서 재시도
+    let res,tc=opts.deep?null:THINK[THINK_I],sch=SCHEMA_OK;
     for(let tries=0;;tries++){
-      const tc=THINK[THINK_I];
+      const gc=Object.assign({responseMimeType:'application/json',temperature:0},tc?{thinkingConfig:tc}:{},sch?{responseSchema:RSCHEMA}:{});
       res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
-        body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:Object.assign({responseMimeType:'application/json',temperature:0},tc?{thinkingConfig:tc}:{})})});
-      if(res.status===400&&tc&&THINK_I<THINK.length-1){const t=await res.clone().text();if(/thinking/i.test(t)){if(THINK[THINK_I]===tc)THINK_I++;continue}}
+        body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
+      if(res.status===400){const t=await res.clone().text();
+        if(tc&&/thinking/i.test(t)){if(THINK[THINK_I]===tc&&THINK_I<THINK.length-1)THINK_I++;tc=THINK[THINK_I];continue}
+        if(sch&&/schema/i.test(t)){SCHEMA_OK=false;sch=false;continue}}
       if((res.status===429||res.status===503)&&tries<3){await new Promise(z=>setTimeout(z,2500*(tries+1)));continue}
       break;
     }
     if(!res.ok){const t=await res.text();throw {code:res.status===429?'rate_limited':'http_'+res.status,message:t.slice(0,200)}}
-    const j=await res.json(),txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
-    return JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());
+    const j=await res.json(),txt=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    if(!txt.trim())throw {code:'empty_'+(j.candidates?.[0]?.finishReason||j.promptFeedback?.blockReason||'none')};
+    let v=JSON.parse(txt.replace(/^\s*```(json)?|```\s*$/g,'').trim());
+    // 모양 맞추기: [ {...} ] / {receipt:{...}} / {vendor..} 어떤 형태로 와도 {payments:[...]}로
+    const isPay=o=>o&&typeof o==='object'&&('total' in o||'vendor' in o||'합계금액' in o);
+    const find=o=>{if(!o||typeof o!=='object')return null;if(Array.isArray(o)){if(o.some(isPay))return o.filter(isPay);for(const x of o){const r=find(x);if(r)return r}return null}
+      if(Array.isArray(o.payments)&&o.payments.length)return o.payments;if(isPay(o))return [o];for(const k of Object.keys(o)){const r=find(o[k]);if(r)return r}return null};
+    const ps=find(v)||[];
+    return {payments:ps,note:(v&&!Array.isArray(v)&&v.note)||'',_raw:txt.slice(0,160)};
   };
   return f;
 }
