@@ -591,6 +591,18 @@ html body .foot #clear{grid-column:auto!important}
 .cpr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
 .cpr .btn{justify-content:center;min-height:46px;font-weight:700}
 .cpr .cpy{background:#e5484d!important;border-color:#e5484d!important;color:#fff!important}
+</style>
+<style id="pickglow">
+/* 탭 고르기 창: 민트 빛이 테두리를 따라 돌며 빛남 */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+html body #pick.on{position:relative;border:0!important;padding:3px!important;background:conic-gradient(from var(--ang),#5effc8,#5ee6ff 25%,transparent 40%,transparent 60%,#5ee6ff 75%,#5effc8)!important;
+ box-shadow:0 0 0 1px color-mix(in srgb,#5ee6ff 45%,transparent),0 0 28px -2px color-mix(in srgb,#5ee6ff 65%,transparent),0 0 70px -10px #5effc8;animation:spinb 3s linear infinite,pglow 2.2s ease-in-out infinite,pin .35s ease-out}
+html body #pick.on>.box{background:var(--win);padding:18px 16px}
+@keyframes spinb{to{--ang:360deg}}
+@keyframes pglow{50%{box-shadow:0 0 0 1px #5ee6ff,0 0 40px 2px color-mix(in srgb,#5ee6ff 75%,transparent),0 0 90px -6px #5effc8}}
+@keyframes pin{from{transform:scale(.97);opacity:0}}
+html body #pick.on h2{color:#9ff3ff;text-shadow:0 0 12px color-mix(in srgb,#5ee6ff 60%,transparent)}
+@media(prefers-reduced-motion:reduce){html body #pick.on{animation:none}}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
