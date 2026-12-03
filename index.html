@@ -924,7 +924,9 @@ function geminiSample(){
 const fileDl={async save({filename,data}){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 // --- 로그인
 $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
-  try{await AUTH.signInWithEmailAndPassword($('lmail').value.trim(),$('lpw').value)}catch(err){$('lerr').textContent='로그인 실패: 이메일이나 비밀번호를 확인해 주세요.'}});
+  try{await AUTH.signInWithEmailAndPassword($('lmail').value.trim(),$('lpw').value)}catch(err){
+    const c=(err&&err.code)||'';const M={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.','auth/wrong-password':'비밀번호가 맞지 않아요.','auth/user-not-found':'그 이메일로 만든 계정이 없어요.','auth/invalid-email':'이메일 형식이 아니에요.','auth/too-many-requests':'여러 번 틀려서 잠시 막혔어요. 몇 분 뒤 다시 해 주세요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.','auth/operation-not-allowed':'Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요.','auth/unauthorized-domain':'이 주소가 Firebase 승인 도메인에 없어요.'};
+    $('lerr').textContent=(M[c]||'로그인 실패')+' ('+(c||String(err&&err.message||err))+')'}});
 $('tout').onclick=async()=>{if(!confirmOut())return;await AUTH.signOut();location.reload()};
 let outT=0;function confirmOut(){const b=$('tout');if(Date.now()<outT)return true;outT=Date.now()+3000;b.textContent='한 번 더 누르면 로그아웃';setTimeout(()=>b.textContent='로그아웃',3000);return false}
 sample=geminiSample();dl=fileDl;
