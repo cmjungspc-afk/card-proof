@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
-<style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('cp_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script><style>
 /* VOICE: 회사에 올리는 보고서 — 단정하고 신뢰감 있게
    IDEA: 결재 올리기 전 보고서 한 부 (표지 머리 · 현황 · 집계표 및 증빙)
    PICTURE: 집계표 시트 자체 — 양식 색(살구 헤더·노랑 합계) 그대로, 다크에선 같은 구조의 밤 버전
@@ -1338,7 +1338,7 @@ syncToggles();
 // ---------- 다크 모드 ----------
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function syncDark(){const d=isDark();$('tdark').setAttribute('aria-pressed',String(d));$('tdark').innerHTML='다크 <i class="dk">'+(d?'ON':'OFF')+'</i>';$('tdark').title=d?'라이트 모드로':'다크 모드로'}
-{let t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t)document.documentElement.dataset.theme=t;}
+{let t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}document.documentElement.dataset.theme=t||'dark';}
 $('tdark').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('cp_theme',t)}catch(e){}syncDark()};
 syncDark();
 // 첫 터치 때 BGM 시작(브라우저 자동재생 제한), 모든 버튼·줄 터치에 효과음
