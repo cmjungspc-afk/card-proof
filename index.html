@@ -517,7 +517,7 @@ html body{background:var(--desk) linear-gradient(var(--grid) 1px,transparent 1px
 .app .kick{color:var(--cy)!important;letter-spacing:.14em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app .kick::before{content:"> "}
 /* 섹션: 01 / 제목 */
-.sec{counter-increment:sx}.sec h2::before{content:"// ";font:600 13px ui-monospace,Menlo,monospace;color:var(--cy);letter-spacing:.06em;vertical-align:2px}
+.sec{counter-increment:sx}.sec h2::before{content:"";display:inline-block;width:4px;height:.95em;margin-right:12px;vertical-align:-.1em;background:linear-gradient(#5effc8,var(--cy));box-shadow:0 0 10px var(--cy),0 0 2px var(--cy);font:600 13px ui-monospace,Menlo,monospace;color:var(--cy);letter-spacing:.06em;vertical-align:2px}
 body{counter-reset:sx}
 .sec::after{background:var(--cy)!important;box-shadow:0 0 6px var(--cy)}
 .tabs{border-bottom-color:var(--ink)!important}
