@@ -248,7 +248,7 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
     <label class="btn pri big upl">＋ 영수증 추가<input type="file" id="file" accept="image/*" multiple></label>
     <label class="btn pri big upl">＋ 폴더에서 찾기<input type="file" id="file2" multiple></label>
     <button class="btn" id="undo" disabled>↶ 뒤로가기</button>
-    <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="tg" id="tdark" aria-pressed="false">☾ 다크</button><button class="tg" id="tout" title="로그아웃">로그아웃</button><button class="tg" id="tsnd" aria-pressed="true">소리 켜짐</button></span>
+    <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="tg" id="tdark" aria-pressed="false">☾ 다크</button><button class="tg" id="tkey" title="AI 읽기용 Gemini 키">AI 키</button><button class="tg" id="tout" title="로그아웃">로그아웃</button><button class="tg" id="tsnd" aria-pressed="true">소리 켜짐</button></span>
   </div>
 </header>
 <div class="mbar"><button class="btn" id="mprev" aria-label="이전 달">◀</button><select id="msel" aria-label="월 선택"></select><button class="btn" id="mnext" aria-label="다음 달">▶</button></div>
@@ -279,6 +279,10 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
 <div class="ov" id="itov"><div class="ovb"><b>제품명 (사용 세부 내역)</b><small style="color:var(--mute)">여러 개는 +로 이어 주세요 (예: 쌌가루+크림치즈)</small><textarea id="itta"></textarea><div class="ovr"><button class="btn" id="itc">취소</button><button class="btn pri" id="ito">확인</button></div></div></div>
 <div class="evov" id="evov"><button class="evc" id="evc">닫기</button><div id="evlist"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="login" id="keyov"><form class="lbox" id="kform"><h2>AI 읽기 키 (Gemini)</h2>
+<div style="font-size:13px;color:var(--mute)">aistudio.google.com에서 만든 키를 붙여넣으세요. 우리 계정만 볼 수 있는 곳에 저장돼서 다른 기기에서도 그대로 써요.</div>
+<label>키<input id="kin" autocomplete="off" spellcheck="false"></label>
+<button class="btn pri big" type="submit">저장</button><button class="btn" type="button" id="kcancel">닫기</button><div id="kerr" class="lerr"></div></form></div>
 <div class="login" id="login"><form class="lbox" id="lform"><div class="kick" style="color:var(--gold)">PC이촌점 · 법인카드(하나카드)</div><h2>법인카드 사용증빙</h2>
 <label>이메일<input id="lmail" type="email" autocomplete="username" required></label>
 <label>비밀번호<input id="lpw" type="password" autocomplete="current-password" required></label>
@@ -576,7 +580,7 @@ function choose(t){
   const rows=S.pending.map(m=>({id:nid(),tab:t,vendor:'',items:'',date:'',total:0,vat:0,cancel:false,imgs:[m],busy:!!sample}));
   S.pending=[];S.tabs[t].push(...rows);S.tab=t;commit();sfx.add();
   upload(rows);
-  if(sample)readRows(rows);else msg('AI 키가 아직 없어서 줄을 눌러 직접 입력해 주세요.');
+  if(sample)readRows(rows);else msg('AI 키가 아직 없어요. 위쪽 'AI 키 넣기'를 누르거나, 줄을 눌러 직접 입력해 주세요.');
 }
 async function upload(rows){
   if(!assets){if(db)msg('사진 저장 권한이 없어 사진은 이 화면에서만 보입니다.');return}
@@ -616,7 +620,7 @@ async function readRows(rows){
       if(names.length&&names.every(n=>TAXFREE.test(n)))ps.forEach(p=>{p.vat=0;p.vatGuess=false});
       Object.assign(r,{more:ps.some(p=>p.more),vg:ps.some(p=>p.vatGuess),ok:false,vendor:ps[0].vendor,items:names.join('+'),date:ps.find(p=>p.date)?.date||'',total:Math.abs(tot),vat:Math.abs(sum('vat')),cancel:tot<0,note:[ps.some(p=>p.vatGuess)?'부가세 표시가 없어 총액÷1.1로 계산':'',String(v.note||'')].filter(Boolean).join(' / ')});
     }catch(e){
-      r.note='읽기 실패 — 직접 입력해 주세요';
+      r.note='읽기 실패 — 직접 입력해 주세요'+(e&&e.code?` (${e.code})`:'');
       if(e&&e.code==='rate_limited')msg('요청이 많아 잠시 멈췄습니다. 잠시 후 해당 줄에서 "다시 읽기"를 눌러 주세요.');
       if(e&&e.code==='not_granted'){msg('AI 읽기 권한이 없어 직접 입력 모드로 전환합니다.');sample=null}
     }
@@ -880,8 +884,8 @@ window.addEventListener('beforeunload',e=>{if(pend||busy||(!db&&TYPES.some(t=>S.
 render();
 // ================= 독립 앱: Firebase(저장·로그인) + Gemini(영수증 읽기) =================
 const FIREBASE_CONFIG={apiKey:"AIzaSyBy8GhM0rYgga2e0OzxB01V1f9pi8OHw00",authDomain:"card-proof.firebaseapp.com",projectId:"card-proof",storageBucket:"card-proof.firebasestorage.app",messagingSenderId:"1050509102108",appId:"1:1050509102108:web:f2067e215b9e583cd723d9"};
-const GEMINI_KEY="__GEMINI_KEY__";
-const GEMINI_MODEL="gemini-2.5-flash";
+let GEMINI_KEY="";  // 키는 코드에 넣지 않고, 로그인 후 Firestore(우리 계정만 읽기 가능)에 저장해 불러옴
+const GEMINI_MODEL="gemini-flash-latest";
 let FS=null,AUTH=null;
 try{firebase.initializeApp(FIREBASE_CONFIG);FS=firebase.firestore();AUTH=firebase.auth()}catch(e){msg('Firebase를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
 // --- 사진 저장: Firestore에 원본을 조각(약 700KB)으로 나눠 저장 (Storage 유료 없이)
@@ -908,11 +912,11 @@ const fbAssets={
 };
 // --- 영수증 읽기: Gemini
 function geminiSample(){
-  if(!GEMINI_KEY||GEMINI_KEY.startsWith('__'))return null;
+  if(!GEMINI_KEY)return null;
   const f=async()=>({text:''});f.limits=async()=>({images:true});
   f.json=async(prompt,opts={})=>{
     const parts=[{text:prompt}];for(const im of opts.images||[])parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b2b64(im)}});
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`,{method:'POST',headers:{'Content-Type':'application/json'},
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},
       body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
     if(!res.ok){const t=await res.text();throw {code:res.status===429?'rate_limited':'http_'+res.status,message:t.slice(0,200)}}
     const j=await res.json(),txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
@@ -929,9 +933,15 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').text
     $('lerr').textContent=(M[c]||'로그인 실패')+' ('+(c||String(err&&err.message||err))+')'}});
 $('tout').onclick=async()=>{if(!confirmOut())return;await AUTH.signOut();location.reload()};
 let outT=0;function confirmOut(){const b=$('tout');if(Date.now()<outT)return true;outT=Date.now()+3000;b.textContent='한 번 더 누르면 로그아웃';setTimeout(()=>b.textContent='로그아웃',3000);return false}
-sample=geminiSample();dl=fileDl;
+dl=fileDl;
+async function loadKey(){try{const d=await FS.collection('settings').doc('gemini').get();GEMINI_KEY=(d.exists&&d.data().key)||''}catch(e){GEMINI_KEY=''}sample=geminiSample();$('tkey').textContent=GEMINI_KEY?'AI 키 ✓':'AI 키 넣기'}
+$('tkey').onclick=()=>{$('kin').value='';$('kerr').textContent=GEMINI_KEY?'지금 키가 저장돼 있어요. 바꾸려면 새 키를 넣으세요.':'';$('keyov').classList.add('on')};
+$('kcancel').onclick=()=>$('keyov').classList.remove('on');
+$('kform').addEventListener('submit',async e=>{e.preventDefault();const k=$('kin').value.trim();if(k.length<20){$('kerr').textContent='키가 너무 짧아요. 다시 복사해 주세요.';return}
+  try{await FS.collection('settings').doc('gemini').set({key:k,at:Date.now()});GEMINI_KEY=k;sample=geminiSample();$('tkey').textContent='AI 키 ✓';$('keyov').classList.remove('on');toast('AI 키를 저장했어요')}
+  catch(err){$('kerr').textContent='저장 실패: '+(err.code||err.message)}});
 if(AUTH)AUTH.onAuthStateChanged(u=>{
-  if(u){$('login').classList.remove('on');db=FS;assets=fbAssets;if(!loaded)loadSaved()}
+  if(u){$('login').classList.remove('on');db=FS;assets=fbAssets;loadKey();if(!loaded)loadSaved()}
   else{$('login').classList.add('on');db=null;assets=null;render()}
 });else render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
