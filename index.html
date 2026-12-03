@@ -290,16 +290,18 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
 @media(prefers-reduced-motion:reduce){.btn.inst::after{animation:none}}
 
 .tg.lnkb{font-size:12px;padding:0 10px;min-height:30px}
+
+.sk i svg{display:block}
 </style></head><body>
 <header class="app">
   <div class="top"><div><div class="kick">PC이촌점 · 법인카드(하나카드)</div><h1>법인카드 사용증빙 보고</h1></div><span class="chip" id="stat"></span></div>
   <div class="meta" id="meta"></div>
   <div class="stack" aria-label="사용 기술">
-    <span class="sk c"><i>✳</i><b>Claude</b><em>앱 설계 · 개발 · 검증 로직</em><u>설계</u></span>
-    <span class="sk g"><i>✦</i><b>Gemini Vision</b><em>영수증 인식 · 구조화</em><u>인식</u></span>
-    <span class="sk f"><i>◆</i><b>Firebase</b><em>Firestore · Auth · 보안 규칙</em><u>저장</u></span>
-    <span class="sk h"><i>◆</i><b>GitHub Pages</b><em>앱 배포 · 버전 관리</em><u>배포</u></span>
-    <span class="sk p"><i>▣</i><b>PWA</b><em>앱 설치 · 오프라인</em><u>앱</u></span>
+    <span class="sk c"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></i><b>Claude</b><em>앱 설계 · 개발 · 검증 로직</em><u>설계</u></span>
+    <span class="sk g"><i><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z" fill="currentColor"/></svg></i><b>Gemini Vision</b><em>영수증 인식 · 구조화</em><u>인식</u></span>
+    <span class="sk f"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></i><b>Firebase</b><em>Firestore · Auth · 보안 규칙</em><u>저장</u></span>
+    <span class="sk h"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-12 7"/></svg></i><b>GitHub Pages</b><em>앱 배포 · 버전 관리</em><u>배포</u></span>
+    <span class="sk p"><i><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 19h4"/></svg></i><b>PWA</b><em>앱 설치 · 오프라인</em><u>앱</u></span>
   </div>
   <div class="acts">
     <label class="btn pri big upl">＋ 영수증 추가<input type="file" id="file" accept="image/*" multiple></label>
