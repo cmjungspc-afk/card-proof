@@ -579,6 +579,18 @@ html body .card.lit{animation:clit 1.5s ease-out}
 html body .foot{grid-template-columns:1fr 1fr!important;gap:10px!important}
 html body .foot .btn{white-space:normal!important;text-align:center;justify-content:center;min-height:48px!important;padding:0 10px!important;font-size:14px!important;letter-spacing:.02em!important;line-height:1.25;overflow:hidden}
 html body .foot #clear{grid-column:auto!important}
+</style>
+<style id="cpop">
+.cpop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .18s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cpop.on{opacity:1}
+.cpb{width:min(360px,100%);background:var(--win);color:var(--ink);border:1px solid var(--winline);box-shadow:0 0 0 1px color-mix(in srgb,var(--cy) 35%,transparent),0 24px 60px -20px #000;transform:translateY(8px);transition:transform .18s}
+.cpop.on .cpb{transform:none}
+.cph{height:28px;display:flex;align-items:center;padding:0 12px;background:var(--winbar);border-bottom:1px solid var(--winline);font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--cy)}
+.cpb b{display:block;padding:18px 18px 6px;font-size:16.5px;line-height:1.4}
+.cpb p{margin:0;padding:0 18px 18px;font-size:13.5px;color:var(--mute);line-height:1.5}
+.cpr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
+.cpr .btn{justify-content:center;min-height:46px;font-weight:700}
+.cpr .cpy{background:#e5484d!important;border-color:#e5484d!important;color:#fff!important}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121b2e,#070b14 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -821,7 +833,7 @@ function showSave(){
   const all=TYPES.reduce((s,t)=>s+S.tabs[t].length,0);
   $('stat').textContent=(busy?`AI 읽는 중… ${busy}장 남음 · `:'')+sv;$('stat').className='chip'+(sv.startsWith('⚠')?' bad':'');$('stat').hidden=!busy&&sv==='✓ 자동 저장됨';
   $('undo').disabled=!HIST.length;
-  try{if(!clearT)$('clear').textContent=clrLbl()}catch(e){}
+  try{$('clear').textContent=clrLbl()}catch(e){}
 }
 async function ensureImg(m){
   if(m.base64)return;
@@ -1113,13 +1125,15 @@ $('itc').onclick=()=>{$('itov').classList.remove('on');itCb=null};
 $('mprev').onclick=()=>shiftMonth(-1);$('mnext').onclick=()=>shiftMonth(1);$('msel').onchange=e=>setMonth(e.target.value);
 let clearT=null;
 function clrLbl(){return `🗑 ${S.tab} 전체 삭제`}
-$('clear').onclick=()=>{
-  const b=$('clear'),t=S.tab,rows=S.tabs[t];
+function askPop(title,body,okTxt){return new Promise(res=>{const o=document.createElement('div');o.className='cpop';o.innerHTML='<div class="cpb" role="dialog" aria-modal="true"><div class="cph">⚠ 확인</div><b></b><p></p><div class="cpr"><button type="button" class="btn cpn">취소</button><button type="button" class="btn cpy"></button></div></div>';
+  o.querySelector('b').textContent=title;o.querySelector('p').textContent=body;o.querySelector('.cpy').textContent=okTxt;document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));
+  const done=v=>{o.classList.remove('on');setTimeout(()=>o.remove(),180);res(v)};o.querySelector('.cpn').onclick=()=>done(false);o.querySelector('.cpy').onclick=()=>done(true);o.addEventListener('click',e=>{if(e.target===o)done(false)})})}
+$('clear').onclick=async()=>{
+  const t=S.tab,m=Number(S.month.slice(5)),rows=S.tabs[t];
   if(!rows.length){toast(`${t} 탭은 이미 비어 있어요`);return}
-  if(!clearT){b.textContent=`${t} ${rows.length}건 다 지울까요? 한 번 더`;b.classList.add('arm');clearT=setTimeout(()=>{clearT=null;b.classList.remove('arm');b.textContent=clrLbl()},4000);return}
-  clearTimeout(clearT);clearT=null;b.classList.remove('arm');
-  const n=rows.length;for(const r of rows){unpersist(r);if(assets)r.imgs.forEach(m=>m.aid&&enq(()=>assets.delete(m.aid)))}S.tabs[t]=[];
-  S.sel=null;DRAFT=null;HIST.length=0;PREV=snapAll();render();msg('');toast(`${Number(S.month.slice(5))}월 ${t} ${n}건을 지웠어요`,true);
+  if(!await askPop(`${m}월 ${t} ${rows.length}건을 모두 지울까요?`,'집계표와 증빙 사진이 함께 지워져요. 다른 탭과 다른 달은 그대로예요.','삭제'))return;
+  const n=rows.length;for(const r of rows){unpersist(r);if(assets)r.imgs.forEach(x=>x.aid&&enq(()=>assets.delete(x.aid)))}S.tabs[t]=[];
+  S.sel=null;DRAFT=null;HIST.length=0;PREV=snapAll();render();msg('');toast(`${m}월 ${t} ${n}건을 지웠어요`,true);
 };
 async function loadSaved(){
   msg('저장된 내용 불러오는 중…');
