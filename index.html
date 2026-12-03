@@ -279,6 +279,15 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
 .sk.c i{background:#d97757}.sk.g i{background:linear-gradient(135deg,#4f8ef7,#a77bf3)}.sk.f i{background:#f2a33a;color:#16213a}.sk.h i{background:#f3ecdd;color:#16213a}
 .sk u{display:none;text-decoration:none;color:#9a937f}
 @media(max-width:600px){.sk em{display:none}.sk u{display:inline}.sk{padding:4px 8px 4px 5px;gap:5px}}
+
+.btn.inst{background:linear-gradient(180deg,#fbf6ea,#e9dcc0);color:#16213a;border-color:#e0c58f;font-weight:700;position:relative;overflow:hidden}
+.btn.inst svg{flex:none}
+.btn.inst::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg);animation:instShine 3.4s ease-in-out infinite}
+@keyframes instShine{0%,60%{left:-60%}100%{left:130%}}
+.btn.inst:disabled{opacity:.6}
+.insthelp{margin-top:12px;padding:12px 14px;border-radius:10px;background:#ffffff10;border:1px solid #ffffff26;color:#e9e2d2;font-size:13.5px;line-height:1.55}
+.insthelp p{margin:6px 0}.insthelp b{color:#f3e3bd}.insthelp .btn{margin-top:6px;min-height:36px}
+@media(prefers-reduced-motion:reduce){.btn.inst::after{animation:none}}
 </style></head><body>
 <header class="app">
   <div class="top"><div><div class="kick">PC이촌점 · 법인카드(하나카드)</div><h1>법인카드 사용증빙 보고</h1></div><span class="chip" id="stat"></span></div>
@@ -293,8 +302,15 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
     <label class="btn pri big upl">＋ 영수증 추가<input type="file" id="file" accept="image/*" multiple></label>
     <label class="btn pri big upl">＋ 폴더에서 찾기<input type="file" id="file2" multiple></label>
     <button class="btn" id="undo" disabled>↶ 뒤로가기</button>
+    <button class="btn inst" id="instBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>앱으로 설치하기</button>
     <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><button class="tg" id="tdark" aria-pressed="false">☾ 다크</button><button class="eng off" id="tkey" title="AI 엔진 설정"><i></i><span id="tkeyt">AI 엔진 확인 중…</span></button><button class="tg" id="tout" title="로그아웃">로그아웃</button><button class="tg" id="tsnd" aria-pressed="true">소리 켜짐</button></span>
   </div>
+  <div class="insthelp" id="instHelp" hidden><b>앱으로 설치하는 방법</b>
+    <p id="instInapp" hidden><b>⚠ 카카오톡·네이버 앱 안에서는 설치가 안 돼요.</b> 오른쪽 위 ⋮ → <b>다른 브라우저로 열기</b>(크롬)로 연 다음 다시 눌러 주세요.</p>
+    <p><b>갤럭시(크롬)</b> 오른쪽 위 ⋮ → <b>홈 화면에 추가</b>(또는 <b>앱 설치</b>) → 설치</p>
+    <p><b>아이폰(사파리)</b> 아래쪽 공유 버튼 □↑ → <b>홈 화면에 추가</b> → 추가</p>
+    <p><b>PC(크롬·엣지)</b> 주소창 오른쪽 끝 설치 아이콘(⊕) → 설치</p>
+    <button class="btn" id="instClose" type="button">닫기</button></div>
 </header>
 <div class="mbar"><button class="btn" id="mprev" aria-label="이전 달">◀</button><select id="msel" aria-label="월 선택"></select><button class="btn" id="mnext" aria-label="다음 달">▶</button></div>
 <div class="sec"><h2>1. 유형별 현황</h2><span>탭을 눌러 유형 선택</span></div>
@@ -1012,5 +1028,17 @@ if(AUTH)AUTH.onAuthStateChanged(u=>{
   else{$('login').classList.add('on');db=null;assets=null;render()}
 });else render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// --- 앱으로 설치하기 (이촌봇과 같은 방식)
+(()=>{const b=$('instBtn'),hp=$('instHelp');if(!b)return;$('instClose').addEventListener('click',()=>{hp.hidden=true});
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return;
+  let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+  window.addEventListener('appinstalled',()=>{b.textContent='설치됐어요!';b.disabled=true});
+  const ua=navigator.userAgent||'',inapp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  if(inapp)$('instInapp').hidden=false;
+  b.hidden=false;b.addEventListener('click',async()=>{
+    if(inapp&&window.openInSystemBrowser&&window.openInSystemBrowser())return;
+    if(dp){const p=dp;dp=null;p.prompt();try{const r=await p.userChoice;if(r.outcome==='accepted'){b.textContent='설치됐어요!';b.disabled=true}}catch(e){}return}
+    hp.hidden=!hp.hidden})})();
 }
-</script></body></html>
+</script><script src="inapp.js"></script>
+</body></html>
