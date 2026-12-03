@@ -271,10 +271,23 @@ body,.paper,.edit,.sumrow,.tab,.app{background-image:url("data:image/svg+xml,%3C
 
 .tg,.eng{white-space:nowrap;flex:none}
 @media(max-width:600px){.eng{padding:0 10px;font-size:12px;min-height:30px}.acts>span{margin-left:0!important;width:100%;justify-content:flex-start}}
+
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sk{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:8px;background:#ffffff0a;border:1px solid #ffffff1f;font-size:11.5px;color:#c9c2b2;white-space:nowrap}
+.sk i{font-style:normal;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;color:#fff}
+.sk b{color:#f3ecdd;font-weight:700;letter-spacing:.2px}.sk em{font-style:normal;color:#9a937f}
+.sk.c i{background:#d97757}.sk.g i{background:linear-gradient(135deg,#4f8ef7,#a77bf3)}.sk.f i{background:#f2a33a;color:#16213a}
+.sk u{display:none;text-decoration:none;color:#9a937f}
+@media(max-width:600px){.sk em{display:none}.sk u{display:inline}.sk{padding:4px 8px 4px 5px;gap:5px}}
 </style></head><body>
 <header class="app">
   <div class="top"><div><div class="kick">PC이촌점 · 법인카드(하나카드)</div><h1>법인카드 사용증빙 보고</h1></div><span class="chip" id="stat"></span></div>
   <div class="meta" id="meta"></div>
+  <div class="stack" aria-label="사용 기술">
+    <span class="sk c"><i>✳</i><b>Claude</b><em>앱 설계 · 개발 · 검증 로직</em><u>설계</u></span>
+    <span class="sk g"><i>✦</i><b>Gemini Vision</b><em>영수증 인식 · 구조화</em><u>인식</u></span>
+    <span class="sk f"><i>◆</i><b>Firebase</b><em>클라우드 저장 · 보안</em><u>저장</u></span>
+  </div>
   <div class="acts">
     <label class="btn pri big upl">＋ 영수증 추가<input type="file" id="file" accept="image/*" multiple></label>
     <label class="btn pri big upl">＋ 폴더에서 찾기<input type="file" id="file2" multiple></label>
