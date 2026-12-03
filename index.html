@@ -580,7 +580,7 @@ function choose(t){
   const rows=S.pending.map(m=>({id:nid(),tab:t,vendor:'',items:'',date:'',total:0,vat:0,cancel:false,imgs:[m],busy:!!sample}));
   S.pending=[];S.tabs[t].push(...rows);S.tab=t;commit();sfx.add();
   upload(rows);
-  if(sample)readRows(rows);else msg('AI 키가 아직 없어요. 위쪽 'AI 키 넣기'를 누르거나, 줄을 눌러 직접 입력해 주세요.');
+  if(sample)readRows(rows);else msg('AI 키가 아직 없어요. 위쪽 「AI 키 넣기」를 누르거나, 줄을 눌러 직접 입력해 주세요.');
 }
 async function upload(rows){
   if(!assets){if(db)msg('사진 저장 권한이 없어 사진은 이 화면에서만 보입니다.');return}
