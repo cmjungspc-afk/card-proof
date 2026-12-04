@@ -629,6 +629,32 @@ html body .eng.on i{width:9px!important;height:9px!important;background:#3dff8f!
 @keyframes engp{50%{box-shadow:0 0 10px 3px #3dff8f,0 0 22px 6px #3dff8f88}}
 html[data-theme=light] body .eng.on{color:#0b6b37!important}
 html body .sec::after{display:none!important}
+</style><style id="aipcompact">
+.aidots{display:none}
+@media (max-width:760px){
+ .aip{padding:10px 12px 10px!important;bottom:max(10px,calc(env(safe-area-inset-bottom) + 6px))!important;max-height:34vh;overflow:hidden}
+ .aip .aih{gap:10px}
+ .aip .orb{width:44px!important;height:44px!important;flex:none}
+ .aip .aik{font-size:9.5px;letter-spacing:2px}
+ .aip .ait{font-size:15px}
+ .aip .ais{font-size:11.5px}
+ .aip .aidots{display:flex;gap:4px;margin:9px 0 0}
+ .aip .aidots i{flex:1;height:4px;border-radius:3px;background:#ffffff18;transition:background .25s}
+ .aip .aidots i.ok{background:#3b9a66}
+ .aip .aidots i.run{background:#8fb4e3;animation:aidp 1s ease-in-out infinite}
+ .aip .aist{margin:7px 0 7px!important;gap:0!important}
+ .aip .aist li:not(.run){display:none!important}
+ .aip .aist li.run{font-size:13px}
+ .aip .aibar{display:none}
+ .aip .aif{display:none!important}
+}
+@keyframes aidp{50%{opacity:.45}}
+</style><style id="pickcss">
+html body #pick.dlg.on{position:fixed!important;inset:0!important;z-index:400!important;margin:0!important;padding:16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:rgba(4,7,12,.74)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:grid!important;place-items:center!important;animation:pkin .18s ease-out}
+html body #pick.dlg.on::before,html body #pick.dlg.on::after{display:none!important}
+html body #pick.dlg.on>.box{position:relative;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:20px;border-radius:16px;background:var(--card);border:2px solid var(--acc);box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
+@keyframes pkin{from{opacity:0}}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(700px 500px at 50% 35%,#07211d,#020405 70%);color:#dff;font-family:"Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
@@ -760,6 +786,7 @@ sc.style.top='4px';SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.te
     <circle class="r2" cx="40" cy="40" r="25" fill="none" stroke="#8fb4e3" stroke-width="2" stroke-dasharray="18 139" stroke-linecap="round" opacity=".8"/>
     <circle class="r3" cx="40" cy="40" r="16" fill="none" stroke="#e0c58f" stroke-width="1.5" stroke-dasharray="4 6" opacity=".7"/><circle class="core" cx="40" cy="40" r="5" fill="#e0c58f"/></svg></div>
     <div><div class="aik">AI RECEIPT ENGINE</div><div class="ait" id="ait">영수증 분석 중</div><div class="ais" id="ais">Gemini Vision 연결 중…</div></div></div>
+  <div class="aidots" id="aidots"></div>
   <ol class="aist" id="aist"></ol>
   <div class="aibar"><i id="aibar"></i></div>
   <div class="aif"><span>Vision · Google Gemini</span><span>Storage · Firebase</span><span>Designed with Claude</span></div>
@@ -1076,7 +1103,7 @@ async function addFiles0(fs){
   S.pending=ms;$('pc').textContent=ms.length;
   $('pt').replaceChildren(...ms.map(m=>el('img',{src:m.base64,alt:''})));
   $('ptypes').replaceChildren(...TYPES.map(t=>el('button',{class:'btn'+(t===S.tab?' pri':''),onclick:()=>choose(t)},t)));
-  $('pick').classList.add('on');$('pick').scrollIntoView({block:'start'});
+  $('pick').classList.add('on');
 }
 function choose(t){
   $('pick').classList.remove('on');
@@ -1112,7 +1139,7 @@ const PROMPT=`이 이미지는 한국 법인카드 결제 증빙(온라인 주�
 const ENG={STEPS:['이미지 전처리 · 해상도 정규화','Gemini Vision 엔진 전송','레이아웃 · 텍스트 인식 (OCR)','구매처 · 품목 · 금액 구조화','부가세 · 면세 검증','집계표 반영 · 클라우드 동기화'],t0:0,n:0,k:0,tm:null,hide:null,
   open(n){clearTimeout(this.hide);this.n=n;this.k=0;this.t0=performance.now();$('aip').classList.add('on');$('aip').classList.remove('done');$('ait').textContent='영수증 분석 중';this.sub();this.draw(-1)},
   sub(extra){const el=(performance.now()-this.t0)/1000;$('ais').textContent=`${this.k} / ${this.n}장 완료 · 경과 ${el.toFixed(1)}s`+(extra?` · ${extra}`:'');$('aibar').style.width=(this.k/this.n*100)+'%'},
-  draw(cur){$('aist').replaceChildren(...this.STEPS.map((t,i)=>el('li',{class:i<cur?'ok':i===cur?'run':''},el('b'),t,i<cur?el('small',{text:'완료'}):i===cur?el('small',{text:'진행 중'}):null)))},
+  draw(cur){const dd=$('aidots');if(dd)dd.replaceChildren(...this.STEPS.map((t,i)=>el('i',{class:i<cur?'ok':i===cur?'run':''})));$('aist').replaceChildren(...this.STEPS.map((t,i)=>el('li',{class:i<cur?'ok':i===cur?'run':''},el('b'),t,i<cur?el('small',{text:'완료'}):i===cur?el('small',{text:'진행 중'}):null)))},
   step(i){clearInterval(this.tm);this.draw(i);this.sub();if(i===2){let j=2;this.tm=setInterval(()=>{if(j<3){j++;this.draw(j)}this.sub()},900)}},
   next(){clearInterval(this.tm);this.k++;this.sub()},
   close(ok,bad){clearInterval(this.tm);this.draw(this.STEPS.length);$('aibar').style.width='100%';$('aip').classList.add('done');
@@ -1121,6 +1148,8 @@ const ENG={STEPS:['이미지 전처리 · 해상도 정규화','Gemini Vision �
 async function readRows(rows){
   if(!sample)return;
   rows.forEach(r=>r.busy=true);busy+=rows.length;render();ENG.open(rows.length);
+  // 추가하자마자 집계표 줄 스캔 + 증빙 사진 스캔이 바로 보이게 표 창으로 이동
+  setTimeout(()=>{const p=document.querySelector('section.paper');if(p){const y=p.getBoundingClientRect().top+scrollY-10;scrollTo({top:Math.max(0,y),behavior:'smooth'})}},120);
   // 4장씩 동시에 읽기 (한 장씩 차례로 읽으면 장 수만큼 오래 걸림)
   const queue=[...rows];
   const worker=async()=>{for(let r;(r=queue.shift());){
