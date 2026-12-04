@@ -655,6 +655,11 @@ html body #pick.dlg.on{position:fixed!important;inset:0!important;z-index:400!im
 html body #pick.dlg.on::before,html body #pick.dlg.on::after{display:none!important}
 html body #pick.dlg.on>.box{position:relative;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:20px;border-radius:16px;background:var(--card);border:2px solid var(--acc);box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04)}
 @keyframes pkin{from{opacity:0}}
+</style><style id="mkcss">
+/* 직접 표시(!) 줄: 다크에서도 글씨가 보이게 — 배경은 옅은 붉은 기운 + 왼쪽 빨간 줄 */
+html body tr.mk:not(.sel) td{background:rgba(239,68,68,.13)!important;color:inherit!important}
+html body tr.mk:not(.sel) td:first-child{box-shadow:inset 3px 0 0 #ef4444}
+html[data-theme=light] body tr.mk:not(.sel) td{background:#fff0ee!important;color:#3a2620!important}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(700px 500px at 50% 35%,#07211d,#020405 70%);color:#dff;font-family:"Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
