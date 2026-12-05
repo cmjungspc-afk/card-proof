@@ -669,6 +669,17 @@ html body #pick.dlg.on>.box{position:relative;width:min(520px,100%);max-height:c
 html body tr.mk:not(.sel) td{background:rgba(239,68,68,.13)!important;color:inherit!important}
 html body tr.mk:not(.sel) td:first-child{box-shadow:inset 3px 0 0 #ef4444}
 html[data-theme=light] body tr.mk:not(.sel) td{background:#fff0ee!important;color:#3a2620!important}
+</style><style id="engspin">
+/* Gemini Vision 온라인: 형광 네모가 빙글빙글 (안쪽 네모 + 바깥 테두리 네모가 반대로 회전) */
+html body .eng.on i{width:9px!important;height:9px!important;border-radius:2px!important;background:#3dff8f!important;margin:0 3px;
+  box-shadow:0 0 6px 1px #3dff8f,0 0 14px 3px #3dff8f99!important;animation:engsq 1.4s linear infinite!important;position:relative}
+html body .eng.on i::after{content:"";position:absolute;inset:-5px;border:1.5px solid #3dff8f;border-radius:3px;opacity:.75;
+  box-shadow:0 0 8px #3dff8f88;animation:engsq2 2.2s linear infinite}
+@keyframes engsq{to{transform:rotate(360deg)}}
+@keyframes engsq2{from{transform:rotate(45deg)}to{transform:rotate(-315deg)}}
+html[data-theme=light] body .eng.on i{background:#18c964!important;box-shadow:0 0 6px #18c96499!important}
+html[data-theme=light] body .eng.on i::after{border-color:#18c964}
+@media (prefers-reduced-motion:reduce){html body .eng.on i,html body .eng.on i::after{animation:none!important}}
 </style></head><body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
 html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(700px 500px at 50% 35%,#07211d,#020405 70%);color:#dff;font-family:"Pretendard Variable",Pretendard,-apple-system,"Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
