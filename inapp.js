@@ -7,6 +7,10 @@
   var inapp=kakao||naver||line||/Instagram|FBAN|FBAV|DaumApps|everytimeApp|BAND\/|; wv\)/i.test(ua);
   var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), android=/Android/i.test(ua);
   var samsung=/SamsungBrowser/i.test(ua);
+  /* 카톡에서 링크를 열면 카톡 안 브라우저(위 주소줄·아래 화살표 막대)가 아니라 휴대폰 브라우저로 바로 넘김.
+     앱으로 설치돼 있으면 안드로이드가 설치된 앱으로 바로 열어줘요(막대 없음). 같은 탭에서 한 번만 시도. */
+  if(kakao&&!/[?&]stay=1/.test(location.search)){try{if(!sessionStorage.getItem('kx_out')){sessionStorage.setItem('kx_out','1');
+    location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]);}}catch(e){}}
   function url(){return location.href.split('#')[0]}
   function go(u){location.href=u}
   function chrome(){var u=url(),np=u.replace(/^https?:\/\//,''),enc=encodeURIComponent(u);
