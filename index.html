@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
-<title>법인카드 사용증빙</title>
+<title>법카봇</title>
 <meta name="description" content="영수증 인식 · 집계표 자동 정리">
 <meta property="og:type" content="website">
-<meta property="og:title" content="법인카드 사용증빙">
+<meta property="og:title" content="법카봇">
 <meta property="og:description" content="영수증 인식 · 집계표 자동 정리">
 <meta property="og:url" content="https://cmjungspc-afk.github.io/card-proof/">
 <meta property="og:image" content="https://cmjungspc-afk.github.io/card-proof/og.png">
@@ -621,7 +621,7 @@ html body #pick.on h2{color:#9ff3ff;text-shadow:0 0 12px color-mix(in srgb,#5ee6
 @media(prefers-reduced-motion:reduce){html body #pick.on{animation:none}}
 </style>
 <style id="dock2">
-/* 아래 버튼: 이촌봇처럼 작은 알약 + 민트 칩 */
+/* 아래 버튼: 데이터봇처럼 작은 알약 + 민트 칩 */
 html body div.dock{bottom:max(12px,env(safe-area-inset-bottom));padding:0 12px;justify-content:flex-end;gap:6px}
 html body div.dock>div{gap:6px}
 html body div.dock .tg{min-height:34px!important;padding:0 6px 0 12px!important;font-size:13px!important;font-weight:700;letter-spacing:.02em!important;display:inline-flex;align-items:center;gap:7px;
@@ -717,7 +717,7 @@ html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom))
 @media (prefers-reduced-motion:reduce){#bootx *{animation-duration:.01s!important;transition:none!important}}
 </style>
 <div class="bx"><div class="rw"><div class="rc" id="bxr"><div class="rh"></div><div class="rl"><i></i><i></i></div><div class="rl"><i></i><i></i></div><div class="rl"><i></i><i></i></div><div class="rl"><i></i><i></i></div><div class="rt"><i></i><i></i></div><div class="scan" id="bxsc"></div></div></div>
-<div><div class="bk">CARD PROOF SYSTEM</div><div class="bt">법인카드 증빙 시스템</div><div class="bs" id="bxs">영수증 스캔 중…</div></div>
+<div><div class="bk">CARD PROOF SYSTEM</div><div class="bt">법카봇</div><div class="bs" id="bxs">영수증 스캔 중…</div></div>
 <ol id="bxl"></ol><div class="bar"><i id="bxb"></i></div><div class="bf"><span>Vision · Gemini</span><span>Storage · Firebase</span><span>Designed with Claude</span></div></div>
 <div class="skip">화면을 누르면 건너뛰기</div>
 <style id="seccss">
@@ -1662,7 +1662,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   try{const c=await caches.open('cardproof-share'),ks=await c.keys(),fs=[];for(const k of ks){const r=await c.match(k);if(!r)continue;const b=await r.blob();fs.push(new File([b],decodeURIComponent(k.url.split('/').pop())||'shared.jpg',{type:b.type||'image/jpeg'}));await c.delete(k)}
     if(!fs.length)return;const go=()=>{if(typeof S==='undefined'||!S||!S.tabs||(document.getElementById('login')&&getComputedStyle(document.getElementById('login')).display!=='none'&&!window.__ready)){return setTimeout(go,400)}addFiles(fs)};setTimeout(go,1200)}catch(e){}})();
 
-// --- 앱으로 설치하기 (이촌봇과 같은 방식)
+// --- 앱으로 설치하기 (데이터봇과 같은 방식)
 (()=>{const b=$('instBtn'),hp=$('instHelp');if(!b)return;$('instClose').addEventListener('click',()=>{hp.hidden=true});
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return;
   let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
@@ -1782,7 +1782,7 @@ wrap(s2,foot||s2.parentNode.lastElementChild)})();</script>
 html body .secbox .paper::after{display:none!important}
 </style><script src="https://cmjungspc-afk.github.io/ichon-pl/ptrack.js" data-app="card-proof" defer></script>
 <script id="appedge">(function(){if(window.__aedge)return;window.__aedge=1;
-var A=[['ichon-schedule','📅','스케쥴표','근무 스케쥴 시트'],['ichon-bot','🤖','데이터봇','매출·로스·손익'],['card-proof','🧾','법카증빙','법인카드 사용증빙'],['ichon-pl','📊','손익봇','월마감·주간손익']],base='https://cmjungspc-afk.github.io/',cur=(location.pathname.match(/\/(ichon-schedule|ichon-bot|card-proof|ichon-pl)\//)||[])[1]||'';
+var A=[['ichon-schedule','📅','스케쥴봇','근무 스케쥴 시트'],['ichon-bot','🤖','데이터봇','매출·로스·손익'],['card-proof','🧾','법카봇','법인카드 사용증빙'],['ichon-pl','📊','손익봇','월마감·주간손익']],base='https://cmjungspc-afk.github.io/',cur=(location.pathname.match(/\/(ichon-schedule|ichon-bot|card-proof|ichon-pl)\//)||[])[1]||'';
 var st=document.createElement('style');st.textContent='#aedge{position:fixed;top:112px;right:0;z-index:55;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}#aedge .aeh{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:38px;height:78px;padding:0;white-space:nowrap;word-break:keep-all;padding:0;border:1px solid rgba(255,255,255,.34);border-right:0;border-radius:12px 0 0 12px;background:rgba(30,33,39,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#e3e7ee;font:700 11px/1 inherit;letter-spacing:0;cursor:pointer;box-shadow:-2px 2px 10px rgba(0,0,0,.28);transition:background .2s,color .2s}#aedge .aeh::after{content:"";position:absolute;top:-20%;left:-90%;width:60%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:aesw 3.6s ease-in-out infinite;pointer-events:none}@keyframes aesw{0%,55%{left:-90%}100%{left:140%}}#aedge.open .aeh::after{animation:none;opacity:0}@media (prefers-reduced-motion:reduce){#aedge .aeh::after{animation:none;opacity:0}}#aedge .aeh b{font-size:17px;font-weight:500;line-height:1}#aedge .aeh:hover,#aedge.open .aeh{background:rgba(40,43,50,.92);color:#fff}#aedge .aeh:active{filter:brightness(.9)}#aedge .aep{position:absolute;top:0;right:0;width:226px;padding:10px;border-radius:14px 0 0 14px;background:#16181d;border:1px solid rgba(255,255,255,.12);border-right:0;box-shadow:-4px 6px 22px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .22s ease;visibility:hidden}#aedge.open .aep{transform:none;visibility:visible}#aedge .aet{display:flex;align-items:center;justify-content:space-between;font:600 12px/1 inherit;color:#8b93a0;letter-spacing:.08em;margin:0 0 4px 4px}#aedge .aex{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:#cfd4dc;font:600 13px/1 inherit;cursor:pointer;padding:0}#aedge .aex:active{background:rgba(255,255,255,.18)}#aedge .aea i img{display:block;width:34px;height:34px;border-radius:8px;object-fit:cover}#aedge .aea{display:flex;align-items:center;gap:9px;padding:8px 9px;margin-top:4px;border-radius:10px;color:#e6e9ee;text-decoration:none;background:rgba(255,255,255,.04);border:1px solid transparent}#aedge .aea i{font-style:normal;font-size:18px}#aedge .aea span{display:block;font:600 15.5px/1.1 inherit}#aedge .aea small{display:block;font:400 12px/1.2 inherit;color:#8b93a0;margin-top:3px}#aedge .aea.cur{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);pointer-events:none}#aedge .aea.cur small{color:#aab1bd}#aedge .aea:active{background:rgba(255,255,255,.14)}@media print{#aedge{display:none}}';
 document.head.appendChild(st);
 var d=document.createElement('div');d.id='aedge';

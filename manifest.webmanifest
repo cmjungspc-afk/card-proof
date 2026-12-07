@@ -1,6 +1,6 @@
 {
-  "name": "법인카드 사용증빙",
-  "short_name": "카드증빙",
+  "name": "법카봇",
+  "short_name": "법카봇",
   "id": "/card-proof/",
   "start_url": "./",
   "scope": "./",
