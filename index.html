@@ -1847,9 +1847,14 @@ html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;disp
 .app .topr{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){.hwb{animation:none}}
 @media (prefers-reduced-motion:reduce){#helpx *{animation-duration:.01s!important;transition-duration:.01s!important}}
+#helpx .stage.burst .rc,#helpx .stage.burst .map,#helpx .stage.burst .act,#helpx .stage.burst .hxemp{display:none}
+#helpx .stage.burst .ev{flex-wrap:wrap;gap:4px;align-items:flex-start}#helpx .stage.burst .ev>span{width:100%}
+#helpx .stage.burst .ev .th{width:25px;transition:all .18s}#helpx .stage.burst .ev .th i{height:31px}#helpx .stage.burst .ev .th em{font-size:9px}
+#helpx tr.hxnew td{animation:hxnw .3s ease-out}@keyframes hxnw{0%{background:#e0c58f;color:#111}}
+#helpx .stage.burst tr.row td{height:auto;padding-top:3px;padding-bottom:3px}
 </style>
 <div class="hx" role="dialog" aria-label="사용법"><div class="hxh"><b><small>HOW IT WORKS</small>영수증이 집계표가 되는 과정</b><button type="button" id="hxre">↻ 다시 보기</button><button type="button" id="hxx">✕ 닫기</button></div>
-<div class="dots" id="hxdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hxcap"></p>
+<div class="dots" id="hxdots"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hxcap"></p>
 <div class="stage">
  <div class="act"><span class="add" id="hxadd">+ 영수증 추가</span><span>→</span><span data-t>소모</span><span data-t>원료</span><span data-t>잡비</span><span data-t>부서운영비</span><span data-t>기타</span></div>
  <div class="rc" id="hxrc"><div class="scan"></div><h5>카드영수증</h5><h6>결제정보</h6><p><u>카드종류</u><b>하나카드</b></p><p><u>승인번호</u><b id="hxap">28500603</b></p>
@@ -1859,7 +1864,7 @@ html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;disp
   <tr><th>번호</th><th>업체</th><th>사용 세부 내역</th><th>총액</th><th>공급가</th></tr>
   <tr class="sum"><td colspan="3">합계</td><td class="n" id="hxs1">0</td><td class="n" id="hxs2">0</td></tr>
   <tr class="row" id="hxrow"><td id="hxc0"></td><td id="hxc1"></td><td id="hxc2"></td><td class="n" id="hxc3"></td><td class="n" id="hxc4"></td></tr>
-  <tr class="row"><td></td><td></td><td></td><td></td><td></td></tr></table>
+  <tr class="row hxemp"><td></td><td></td><td></td><td></td><td></td></tr></table>
   <ul class="map" id="hxmap"><li>쿠팡 영수증 양식 → 업체 <b>쿠팡</b></li><li>긴 상품명 → <b>무슨 물건인지만</b></li><li>합계금액 → <b>총액</b></li><li>합계 − 부가세 → <b>공급가</b> (부가세 0원이면 면세)</li></ul></div>
  <div class="ev"><span>■ 증빙</span><div class="th" id="hxth"><em>1</em><i></i></div></div>
  <div class="dl" id="hxdl"><span><b>엑셀 내려받기</b>집계표만</span><span><b>증빙 사진 한 장</b>영수증만 고화질</span></div>
@@ -1868,18 +1873,23 @@ html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;disp
 const sl=(ms,r)=>new Promise((ok,no)=>setTimeout(()=>r===run?ok():no('stop'),ms));
 const cap=(i,t,s)=>{q('hxcap').innerHTML=t+(s?'<small>'+s+'</small>':'');[...q('hxdots').children].forEach((d,k)=>d.classList.toggle('on',k<=i))};
 function reset(){document.querySelectorAll('.hxfly').forEach(e=>e.remove());q('hxrc').className='rc';['hxc0','hxc1','hxc2','hxc3','hxc4'].forEach(i=>{q(i).textContent='';q(i).className=q(i).className.replace(' pop','')});q('hxrow').className='row';q('hxs1').textContent='0';q('hxs2').textContent='0';
-  X.querySelectorAll('.hl,.pick,.hit').forEach(e=>e.classList.remove('hl','pick','hit'));[...q('hxmap').children].forEach(l=>l.classList.remove('on'));q('hxth').classList.remove('in');q('hxdl').classList.remove('in')}
+  X.querySelectorAll('.hl,.pick,.hit').forEach(e=>e.classList.remove('hl','pick','hit'));X.querySelectorAll('.hxnew,.hxth2').forEach(e=>e.remove());X.querySelector('.stage').classList.remove('burst');[...q('hxmap').children].forEach(l=>l.classList.remove('on'));q('hxth').classList.remove('in');q('hxdl').classList.remove('in')}
 async function fly(src,dst,text,r){const a=q(src).getBoundingClientRect(),b=q(dst).getBoundingClientRect(),f=document.createElement('div');f.className='hxfly';f.textContent=text;f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.appendChild(f);
   await sl(30,r);f.style.transform=`translate(${b.left+b.width/2-a.left-f.offsetWidth/2}px,${b.top+b.height/2-a.top-f.offsetHeight/2}px)`;await sl(620,r);f.remove();const d=q(dst);d.textContent=text;d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
 async function play(){const r=++run;reset();try{
-  cap(0,'① <em>+ 영수증 추가</em>를 누르고 사진을 고른 뒤, 넣을 <em>탭</em>을 선택해요','사진 한 장이 집계표 한 줄이 돼요');await sl(700,r);q('hxadd').classList.add('hit');await sl(500,r);q('hxadd').classList.remove('hit');q('hxrc').classList.add('in');await sl(700,r);X.querySelector('[data-t]').classList.add('pick');await sl(900,r);
-  cap(1,'② AI가 영수증을 <em>위에서 아래로</em> 읽어요','승인번호 · 상품명 · 부가세 · 합계금액 · 영수증 양식을 찾아요');q('hxrow').classList.add('busy');q('hxc0').textContent='1';q('hxc2').textContent='영수증 확인 중…';q('hxrc').classList.add('scanning');
-  for(const [id,t] of [['hxap',500],['hxit',550],['hxvt',450],['hxtt',350],['hxvd',450]]){await sl(t,r);q(id).classList.add('hl')}await sl(500,r);q('hxrc').classList.remove('scanning');
-  cap(2,'③ 읽은 내용이 <em>집계표에 자동으로</em> 들어가요','틀린 곳은 줄을 눌러 바로 고칠 수 있어요');q('hxrow').classList.remove('busy');q('hxc2').textContent='';const M=q('hxmap').children;
-  M[0].classList.add('on');await fly('hxvd','hxc1','쿠팡',r);await sl(250,r);M[1].classList.add('on');await fly('hxit','hxc2','산소흡수제',r);await sl(250,r);M[2].classList.add('on');await fly('hxtt','hxc3','24,000',r);await sl(250,r);M[3].classList.add('on');await fly('hxvt','hxc4','21,818',r);
-  await sl(300,r);q('hxs1').textContent='24,000';q('hxs2').textContent='21,818';q('hxs1').classList.add('pop');q('hxs2').classList.add('pop');await sl(1100,r);
-  cap(3,'④ 증빙 사진은 <em>같은 번호</em>로 아래에 붙어요','집계표 1번 줄 ↔ 증빙 1번 사진 · 10장마다 다음 줄로');q('hxth').classList.add('in');await sl(1800,r);
-  cap(4,'⑤ <em>?</em> · <em>중복?</em> 표시가 뜬 줄만 확인하고 내려받으면 끝!','못 읽은 줄은 주황색 「미확인 건 다시 읽기」 버튼으로 한 번에 다시 읽어요');q('hxdl').classList.add('in');await sl(4500,r);play()}catch(e){}}
+  cap(0,'① <em>+ 영수증 추가</em> → 사진 고르고 <em>탭</em> 선택','사진 한 장이 집계표 한 줄이 돼요');await sl(300,r);q('hxadd').classList.add('hit');await sl(250,r);q('hxadd').classList.remove('hit');q('hxrc').classList.add('in');await sl(350,r);X.querySelector('[data-t]').classList.add('pick');await sl(450,r);
+  cap(1,'② AI가 영수증을 <em>위에서 아래로</em> 읽어요','승인번호 · 상품명 · 부가세 · 합계금액 · 영수증 양식');q('hxrow').classList.add('busy');q('hxc0').textContent='1';q('hxc2').textContent='확인 중…';q('hxrc').classList.add('scanning');
+  for(const id of ['hxap','hxit','hxvt','hxtt','hxvd']){await sl(190,r);q(id).classList.add('hl')}await sl(250,r);q('hxrc').classList.remove('scanning');
+  cap(2,'③ 읽은 내용이 <em>집계표에 자동으로</em> 들어가요','쿠팡 양식 → 쿠팡 · 긴 상품명 → 무슨 물건인지만');q('hxrow').classList.remove('busy');q('hxc2').textContent='';const M=q('hxmap').children;[...M].forEach(l=>l.classList.add('on'));
+  await Promise.all([fly('hxvd','hxc1','쿠팡',r),sl(120,r).then(()=>fly('hxit','hxc2','산소흡수제',r)),sl(240,r).then(()=>fly('hxtt','hxc3','24,000',r)),sl(360,r).then(()=>fly('hxvt','hxc4','21,818',r))]);
+  q('hxs1').textContent='24,000';q('hxs2').textContent='21,818';q('hxth').classList.add('in');await sl(900,r);
+  cap(3,'④ 여러 장을 넣어도 <em>한꺼번에</em> 채워져요','4장씩 동시에 읽고, 번호 순서대로 줄이 생겨요');X.querySelector('.stage').classList.add('burst');await sl(350,r);
+  const L=[['쿠팡','위생장갑',18900],['네이버','쌀가루',32000],['○○마트','수세미',5000],['쿠팡','면행주',12800],['쿠팡','종량제봉투',25000,1],['네이버','라벨지',15400],['○○문구','A4용지',23500],['쿠팡','초콜릿',41200],['네이버','빨대',7700],['쿠팡','포장끈',9900],['○○마트','?',13200]];
+  const tb=q('hxrow').parentNode,ev=X.querySelector('.ev'),f=v=>v.toLocaleString();let s1=24000,s2=21818;
+  for(let i=0;i<L.length;i++){const [v,it,t,fr]=L[i],sp=fr?t:Math.round(t/1.1),tr=document.createElement('tr');tr.className='row hxnew';tr.innerHTML=`<td>${i+2}</td><td>${v}</td><td>${it}${fr?' (면세)':''}</td><td class="n">${f(t)}</td><td class="n">${f(sp)}</td>`;tb.appendChild(tr);
+    const th=document.createElement('div');th.className='th in hxth2';th.innerHTML='<em>'+(i+2)+'</em><i></i>';ev.appendChild(th);s1+=t;s2+=sp;q('hxs1').textContent=f(s1);q('hxs2').textContent=f(s2);await sl(i<2?170:75,r)}
+  await sl(900,r);cap(4,'⑤ 증빙 사진도 <em>같은 번호</em>로 자동 정렬돼요','집계표 1번 줄 ↔ 증빙 1번 사진 · 10장마다 다음 줄로');await sl(1700,r);
+  cap(5,'⑥ <em>?</em> · <em>중복?</em> 표시가 뜬 줄만 확인하고 내려받으면 끝!','못 읽은 줄은 주황색 「미확인 건 다시 읽기」 버튼으로 한 번에 다시 읽어요');q('hxdl').classList.add('in');await sl(4500,r);play()}catch(e){}}
 function open(){X.hidden=false;play()}function close(){run++;X.hidden=true;reset()}
 q('hxre').onclick=play;q('hxx').onclick=close;X.addEventListener('click',e=>{if(e.target===X)close()});
 const b=document.getElementById('thelp');if(b)b.addEventListener('click',open);window.helpDemo=open})();</script></div><!--/helpx-->
